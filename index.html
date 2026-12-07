@@ -944,8 +944,8 @@ function showTut(go){
  const C=touch?[['🕹️','왼쪽 조이스틱','움직이기'],['👀','오른쪽 조이스틱','둘러보기'],['👆','화면 톡','파리채 휘두르기'],['⬆️','점프 버튼','뛰어오르기'],['⬇️','숙이기 버튼','몸 숙이기'],['🧰','왼쪽 아이템 칸','도구 바꾸기']]
   :[['⌨️','WASD · 방향키','움직이기'],['🖱️','마우스','둘러보기'],['👆','클릭','파리채 휘두르기'],['␣','스페이스','점프'],['C','C 키','숙이기'],['⇧','Shift','살금살금 걷기'],['1~0','숫자 키','도구 바꾸기']];
  const R=[['🪰','초파리를 잡으면 골드를 받아요','한 번에 여러 마리를 잡으면 보너스!'],['⏱️','시간 안에 다 잡아야 해요','초파리가 너무 많이 불어나도 실패예요.'],['🐞','무당벌레와 고양이는 때리지 마세요','때리면 골드가 깎여요.'],['🛒','번 골드로 상점에서 도구를 사요','전기 파리채, 개구리 등']];
- $('ovb').innerHTML=`<h2>조작법</h2><div class="tutg">${C.map(c=>`<div class="tutc"><i>${c[0]}</i><b>${c[1]}</b><span>${c[2]}</span></div>`).join('')}</div>
- <h2 style="margin-top:10px">이렇게 하면 돼요</h2><div class="tutr">${R.map(r=>`<div><i>${r[0]}</i><p><b>${r[1]}</b><span>${r[2]}</span></p></div>`).join('')}</div>
+ $('ovb').innerHTML=`<div class="tutg">${C.map(c=>`<div class="tutc"><i>${c[0]}</i><b>${c[1]}</b><span>${c[2]}</span></div>`).join('')}</div>
+ <div class="tutr" style="margin-top:12px">${R.map(r=>`<div><i>${r[0]}</i><p><b>${r[1]}</b><span>${r[2]}</span></p></div>`).join('')}</div>
  <div class="btns"><button id="tg">알겠어요, 시작! ▶</button></div>`;
  $('ov').hidden=false;$('tg').onclick=()=>{save.tut=1;persist();go()}}
 function showTitle(){
