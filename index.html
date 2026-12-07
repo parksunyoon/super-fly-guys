@@ -898,8 +898,8 @@ const INTRO=[
   <rect x="90" y="250" width="300" height="60" fill="#8a5a35"/><rect x="96" y="232" width="288" height="26" fill="#e9e1d3"/>${hero(240,190,1.2,{sad:1})}
   <g class="drop"><rect x="430" y="120" width="120" height="150" fill="#fff8e1" transform="rotate(8 490 195)"/><text x="490" y="170" text-anchor="middle" font-size="17" fill="#241a10" transform="rotate(8 490 195)">월세 독촉장</text><text x="490" y="205" text-anchor="middle" font-size="26" fill="#d6332a" transform="rotate(8 490 195)">3개월 밀림</text><circle cx="515" cy="240" r="18" fill="none" stroke="#d6332a" stroke-width="4" transform="rotate(8 490 195)"/></g>
   <g fill="#f2efe8"><rect x="600" y="300" width="26" height="30" rx="3"/><rect x="636" y="306" width="26" height="24" rx="3"/><rect x="570" y="310" width="22" height="20" rx="3"/></g>`},
- {t:'그때 키위새 마켓에 올라온 수상한 알바 공고. "초파리 퇴치맨 구함! 초보 환영, 파리채 지급"',s:`${SKY}<g class="popin"><rect x="270" y="30" width="260" height="370" rx="32" fill="#15110c"/><rect x="284" y="52" width="232" height="326" rx="18" fill="#fff"/>
-  <rect x="284" y="52" width="232" height="56" rx="18" fill="#6cbf4a"/><circle cx="318" cy="80" r="17" fill="#7b5236"/><circle cx="318" cy="80" r="12" fill="#9be35a"/><circle cx="318" cy="80" r="4" fill="#fff8e1"/><text x="345" y="88" font-size="22" fill="#fff">키위새 마켓</text>
+ {t:'그때 키위마켓에 올라온 수상한 알바 공고. "초파리 퇴치맨 구함! 초보 환영, 파리채 지급"',s:`${SKY}<g class="popin"><rect x="270" y="30" width="260" height="370" rx="32" fill="#15110c"/><rect x="284" y="52" width="232" height="326" rx="18" fill="#fff"/>
+  <rect x="284" y="52" width="232" height="56" rx="18" fill="#6cbf4a"/><circle cx="318" cy="80" r="17" fill="#7b5236"/><circle cx="318" cy="80" r="12" fill="#9be35a"/><circle cx="318" cy="80" r="4" fill="#fff8e1"/><text x="345" y="88" font-size="22" fill="#fff">키위마켓</text>
   <rect x="300" y="124" width="200" height="120" rx="12" fill="#f4f8ee"/>${flyIcon(400,180,3.2)}<text x="300" y="276" font-size="17" fill="#241a10">초파리 퇴치 알바 구해요</text><text x="300" y="302" font-size="14" fill="#6b5a3e">키위동 · 건당 지급 · 초보 환영</text>
   <rect x="300" y="322" width="200" height="40" rx="10" fill="#f08a24"/><text x="400" y="348" text-anchor="middle" font-size="17" fill="#fff">지원하기</text></g>${hero(130,250,1.1,{star:1})}${hero(670,250,1.1,{star:1})}`},
  {t:'파리채 하나 받아 들고 첫 출동! 월세도 갚고, 어쩌면 숨은 재능도 찾을지 몰라.',s:`<rect width="800" height="420" rx="22" fill="#cfe8ff"/><rect x="0" y="320" width="800" height="100" fill="#7cc35a"/><g fill="#fff8e1"><rect x="520" y="170" width="200" height="150"/></g><path d="M500 175L620 90L740 175Z" fill="#d6332a"/><rect x="600" y="250" width="40" height="70" fill="#7b5236"/>
@@ -916,7 +916,7 @@ const OUTRO=[
  {face:1,t:'정체를 드러낸 사람은 바로 수수께끼의 과학자, 코스모 박사!',say:'사실 처음부터 지켜보고 있었다네~'},
  {t:'박사의 비밀 연구실. 모니터마다 키위맨이 초파리를 잡는 모습이 녹화되어 있었다.',s:`<rect width="800" height="420" rx="22" fill="#0d1030"/>${[0,1,2,3,4,5].map(k=>{const x=70+(k%3)*230,y=40+Math.floor(k/3)*170;return `<g class="glow"><rect x="${x}" y="${y}" width="200" height="140" rx="10" fill="#1f2a4a" stroke="#6f9fc9" stroke-width="5"/><rect x="${x+10}" y="${y+10}" width="180" height="120" fill="${['#bfe3f5','#d9f0c8','#f5e2bf','#e6d6f5','#bfe3f5','#f5cfcf'][k]}"/>${hero(x+70,y+82,.55,{vest:1,sw:1,swr:k%2?10:-40})}${flyIcon(x+150,y+50,1.4)}${k===5?flyIcon(x+150,y+50,2.6,'#6b3fa0','#7dff6a'):''}<circle cx="${x+178}" cy="${y+22}" r="5" fill="#e0322a" class="tw"/></g>`}).join('')}<text x="400" y="404" text-anchor="middle" font-size="16" fill="#6f9fc9">● REC  키위맨 관찰 기록 · 1일차 ~ 30일차</text>`},
  {face:1,t:'코스모 박사가 진지한 얼굴로 말했다.',say:'이것은 단순한 아르바이트가 아니라, 전설의 우주 초파리를 잡기 위한 테스트였다네!'},
- {t:'키위새 마켓 알바의 진짜 정체는 우주 퇴치맨 선발 시험. 결과는… 당당히 합격!',s:`${SKY}<rect x="270" y="30" width="260" height="370" rx="32" fill="#15110c"/><rect x="284" y="52" width="232" height="326" rx="18" fill="#fff"/><rect x="284" y="52" width="232" height="56" rx="18" fill="#6cbf4a"/><text x="400" y="88" text-anchor="middle" font-size="22" fill="#fff">키위새 마켓</text>
+ {t:'키위마켓 알바의 진짜 정체는 우주 퇴치맨 선발 시험. 결과는… 당당히 합격!',s:`${SKY}<rect x="270" y="30" width="260" height="370" rx="32" fill="#15110c"/><rect x="284" y="52" width="232" height="326" rx="18" fill="#fff"/><rect x="284" y="52" width="232" height="56" rx="18" fill="#6cbf4a"/><text x="400" y="88" text-anchor="middle" font-size="22" fill="#fff">키위마켓</text>
   <text x="400" y="150" text-anchor="middle" font-size="16" fill="#6b5a3e" text-decoration="line-through">초파리 퇴치 알바</text><text x="400" y="190" text-anchor="middle" font-size="22" fill="#241a10">우주 퇴치맨 선발 시험</text>${flyIcon(400,250,3,'#6b3fa0','#7dff6a')}
   <g class="stamp"><circle cx="460" cy="320" r="44" fill="none" stroke="#d6332a" stroke-width="6"/><text x="460" y="330" text-anchor="middle" font-size="26" fill="#d6332a">합격</text></g>`},
  {face:1,t:'코스모 박사가 손을 내밀었다.',say:'자네 재능이 있군, 이제 우주로 가서 우주 초파리를 잡도록 하자.'},
@@ -936,14 +936,14 @@ function showStory(list,done,final){
   if(!last)tm=setTimeout(()=>{if($('sn')&&!$('ov').hidden){i++;draw()}},sc.say?6000:4500)};
  draw()}
 function showTitle(){
- $('ovb').innerHTML=`<svg class="endsvg" viewBox="0 0 800 300" role="img" aria-label="파리채를 든 퇴치맨과 초파리들"><rect width="800" height="300" rx="22" fill="#2a2440"/>${buzz(7,560,130,180)}<g class="hop">${hero(230,170,1.25,{vest:1,sw:1})}</g><text x="560" y="270" text-anchor="middle" font-size="22" fill="#6cbf4a">키위새 마켓 알바 · 초파리 퇴치맨</text></svg>
- <h2 class="logo">SUPER FLY GUYS</h2><p>월세가 밀린 백수 키위맨이 키위새 마켓에서 구한 알바는 바로 <b>초파리 퇴치맨</b>! 세 마을을 돌며 벌레를 잡고 돈을 벌어요. 마을마다 마지막 집에는 우주에서 온 보스 초파리가 기다려요.</p>
+ $('ovb').innerHTML=`<svg class="endsvg" viewBox="0 0 800 300" role="img" aria-label="파리채를 든 퇴치맨과 초파리들"><rect width="800" height="300" rx="22" fill="#2a2440"/>${buzz(7,560,130,180)}<g class="hop">${hero(230,170,1.25,{vest:1,sw:1})}</g><text x="560" y="270" text-anchor="middle" font-size="22" fill="#6cbf4a">키위마켓 알바 · 초파리 퇴치맨</text></svg>
+ <h2 class="logo">SUPER FLY GUYS</h2><p>월세가 밀린 백수 키위맨이 키위마켓에서 구한 알바는 바로 <b>초파리 퇴치맨</b>! 세 마을을 돌며 벌레를 잡고 돈을 벌어요. 마을마다 마지막 집에는 우주에서 온 보스 초파리가 기다려요.</p>
  <p style="opacity:.8">이동 WASD·방향키 · 보기 마우스 · 휘두르기 클릭 · 점프 스페이스 · 숙이기 C · 살금살금 Shift</p>
  <div class="btns"><button id="b1">▶ 게임 시작</button>${save.reached||save.gold?'<button class="ghost" id="b0">처음부터 새로</button>':''}</div>`;
  $('ov').hidden=false;
  const toMap=()=>showMap(maxV());
- const ask=go=>{$('ovb').innerHTML=`<svg class="endsvg" viewBox="0 0 800 260" role="img" aria-label="키위새 마켓 공고를 보는 키위맨"><rect width="800" height="260" rx="22" fill="#2a2440"/>${hero(250,140,1,{star:1})}<g transform="translate(470 30)"><rect width="150" height="200" rx="22" fill="#15110c"/><rect x="10" y="14" width="130" height="172" rx="12" fill="#fff"/><rect x="10" y="14" width="130" height="34" rx="12" fill="#6cbf4a"/><text x="75" y="38" text-anchor="middle" font-size="15" fill="#fff">키위새 마켓</text>${flyIcon(75,110,2.4)}</g></svg>
-  <h2>오프닝 스토리를 볼까요?</h2><p>월세가 밀린 백수 키위맨이 키위새 마켓에서 수상한 알바를 구하는 이야기예요. 1분이면 봐요.</p>
+ const ask=go=>{$('ovb').innerHTML=`<svg class="endsvg" viewBox="0 0 800 260" role="img" aria-label="키위마켓 공고를 보는 키위맨"><rect width="800" height="260" rx="22" fill="#2a2440"/>${hero(250,140,1,{star:1})}<g transform="translate(470 30)"><rect width="150" height="200" rx="22" fill="#15110c"/><rect x="10" y="14" width="130" height="172" rx="12" fill="#fff"/><rect x="10" y="14" width="130" height="34" rx="12" fill="#6cbf4a"/><text x="75" y="38" text-anchor="middle" font-size="15" fill="#fff">키위마켓</text>${flyIcon(75,110,2.4)}</g></svg>
+  <h2>오프닝 스토리를 볼까요?</h2><p>월세가 밀린 백수 키위맨이 키위마켓에서 수상한 알바를 구하는 이야기예요. 1분이면 봐요.</p>
   <div class="btns"><button id="op">🎬 오프닝 보기</button><button class="ghost" id="sk2">바로 시작하기 ▶</button></div>`;
   $('op').onclick=()=>{save.intro=1;persist();showStory(INTRO,go)};$('sk2').onclick=go};
  $('b1').onclick=()=>{startMusic();ask(toMap)};

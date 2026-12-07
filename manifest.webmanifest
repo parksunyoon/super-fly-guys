@@ -1,7 +1,7 @@
 {
   "name": "SUPER FLY GUYS",
   "short_name": "SUPER FLY GUYS",
-  "description": "키위새 마켓 알바로 시작한 초파리 퇴치맨의 3D 벌레 잡기 게임",
+  "description": "키위마켓 알바로 시작한 초파리 퇴치맨의 3D 벌레 잡기 게임",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
