@@ -149,6 +149,10 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
  .endsvg{max-height:50vh;width:auto;max-width:100%}.ovb h2{font-size:24px}.ovb p{font-size:14px;margin:3px 0}.ovb button{min-height:38px;font-size:15px;padding:5px 12px}.cap{font-size:16px}.memo{padding:10px 12px}.memo h3{font-size:17px}.memo q{font-size:14px}.chip{min-width:78px;padding:3px 6px}.chip svg{width:26px;height:26px}.chip b{font-size:15px}.chip span{font-size:13px}.wmap{max-height:62vh;width:auto;max-width:100%;margin:0 auto}}
 @media(pointer:coarse){.view{padding:0}.items{padding-left:calc(5px + max(env(safe-area-inset-left),36px))!important}#jumpBtn,#crBtn{right:calc(18px + env(safe-area-inset-right))!important}.joy.look{right:calc(92px + env(safe-area-inset-right))!important}#mm{right:calc(6px + env(safe-area-inset-right))!important}}
 @media(pointer:coarse) and (max-height:520px){.game{grid-template-columns:calc(70px + max(env(safe-area-inset-left),36px)) minmax(0,1fr)}}
+.lines span{display:block;margin:2px 0;word-break:keep-all}
+.tutg{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0}.tutc{background:#f6ead014;border:1px solid #f6ead022;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.tutc i{font-style:normal;font-size:24px;line-height:1.2;font-family:Jua,sans-serif}.tutc b{font-size:15px;color:var(--gold)}.tutc span{font-size:12.5px;opacity:.8}
+.tutr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;text-align:left}.tutr div{display:flex;gap:8px;align-items:center}.tutr i{font-style:normal;font-size:24px}.tutr p{margin:0;display:flex;flex-direction:column}.tutr b{font-size:14.5px}.tutr span{font-size:12.5px;opacity:.75}
+@media(max-height:520px){.tutg{grid-template-columns:repeat(3,1fr);gap:5px;margin:4px 0}.tutc{flex-direction:row;padding:5px 8px;gap:6px;text-align:left;border-radius:10px}.tutc i{font-size:18px}.tutc b{font-size:13px}.tutc b,.tutc span{white-space:nowrap}.tutc span{font-size:11.5px;margin-left:auto}.tutr{grid-template-columns:1fr 1fr;gap:3px 10px}.tutr i{font-size:18px}.tutr b{font-size:12.5px}.tutr span{font-size:11px}#ovb h2{margin:2px 0}}
 </style>
 </head>
 <body>
@@ -935,19 +939,27 @@ function showStory(list,done,final){
   $('ov').hidden=false;$('sn').onclick=()=>{if(last)done();else{i++;draw()}};$('sk')&&($('sk').onclick=done);
   if(!last)tm=setTimeout(()=>{if($('sn')&&!$('ov').hidden){i++;draw()}},sc.say?6000:4500)};
  draw()}
+function showTut(go){
+ const touch=matchMedia('(pointer:coarse)').matches;
+ const C=touch?[['🕹️','왼쪽 조이스틱','움직이기'],['👀','오른쪽 조이스틱','둘러보기'],['👆','화면 톡','파리채 휘두르기'],['⬆️','점프 버튼','뛰어오르기'],['⬇️','숙이기 버튼','몸 숙이기'],['🧰','왼쪽 아이템 칸','도구 바꾸기']]
+  :[['⌨️','WASD · 방향키','움직이기'],['🖱️','마우스','둘러보기'],['👆','클릭','파리채 휘두르기'],['␣','스페이스','점프'],['C','C 키','숙이기'],['⇧','Shift','살금살금 걷기'],['1~0','숫자 키','도구 바꾸기']];
+ const R=[['🪰','초파리를 잡으면 골드를 받아요','한 번에 여러 마리를 잡으면 보너스!'],['⏱️','시간 안에 다 잡아야 해요','초파리가 너무 많이 불어나도 실패예요.'],['🐞','무당벌레와 고양이는 때리지 마세요','때리면 골드가 깎여요.'],['🛒','번 골드로 상점에서 도구를 사요','전기 파리채, 개구리 등']];
+ $('ovb').innerHTML=`<h2>조작법</h2><div class="tutg">${C.map(c=>`<div class="tutc"><i>${c[0]}</i><b>${c[1]}</b><span>${c[2]}</span></div>`).join('')}</div>
+ <h2 style="margin-top:10px">이렇게 하면 돼요</h2><div class="tutr">${R.map(r=>`<div><i>${r[0]}</i><p><b>${r[1]}</b><span>${r[2]}</span></p></div>`).join('')}</div>
+ <div class="btns"><button id="tg">알겠어요, 시작! ▶</button></div>`;
+ $('ov').hidden=false;$('tg').onclick=()=>{save.tut=1;persist();go()}}
 function showTitle(){
  $('ovb').innerHTML=`<svg class="endsvg" viewBox="0 0 800 300" role="img" aria-label="파리채를 든 퇴치맨과 초파리들"><rect width="800" height="300" rx="22" fill="#2a2440"/>${buzz(7,560,130,180)}<g class="hop">${hero(230,170,1.25,{vest:1,sw:1})}</g><text x="560" y="270" text-anchor="middle" font-size="22" fill="#6cbf4a">키위마켓 알바 · 초파리 퇴치맨</text></svg>
- <h2 class="logo">SUPER FLY GUYS</h2><p>월세가 밀린 백수 키위맨이 키위마켓에서 구한 알바는 바로 <b>초파리 퇴치맨</b>! 세 마을을 돌며 벌레를 잡고 돈을 벌어요. 마을마다 마지막 집에는 우주에서 온 보스 초파리가 기다려요.</p>
- <p style="opacity:.8">이동 WASD·방향키 · 보기 마우스 · 휘두르기 클릭 · 점프 스페이스 · 숙이기 C · 살금살금 Shift</p>
+ <h2 class="logo">SUPER FLY GUYS</h2><p class="lines"><span>월세가 밀린 백수 키위맨이 키위마켓에서 구한 알바는 바로 <b>초파리 퇴치맨</b>!</span><span>세 마을을 돌며 벌레를 잡고 돈을 벌어요.</span><span>마을마다 마지막 집에는 우주에서 온 보스 초파리가 기다려요.</span></p>
  <div class="btns"><button id="b1">▶ 게임 시작</button>${save.reached||save.gold?'<button class="ghost" id="b0">처음부터 새로</button>':''}</div>`;
  $('ov').hidden=false;
- const toMap=()=>showMap(maxV());
+ const toMap=()=>showTut(()=>showMap(maxV()));
  const ask=go=>{$('ovb').innerHTML=`<svg class="endsvg" viewBox="0 0 800 260" role="img" aria-label="키위마켓 공고를 보는 키위맨"><rect width="800" height="260" rx="22" fill="#2a2440"/>${hero(250,140,1,{star:1})}<g transform="translate(470 30)"><rect width="150" height="200" rx="22" fill="#15110c"/><rect x="10" y="14" width="130" height="172" rx="12" fill="#fff"/><rect x="10" y="14" width="130" height="34" rx="12" fill="#6cbf4a"/><text x="75" y="38" text-anchor="middle" font-size="15" fill="#fff">키위마켓</text>${flyIcon(75,110,2.4)}</g></svg>
   <h2>오프닝 스토리를 볼까요?</h2><p>월세가 밀린 백수 키위맨이 키위마켓에서 수상한 알바를 구하는 이야기예요. 1분이면 봐요.</p>
   <div class="btns"><button id="op">🎬 오프닝 보기</button><button class="ghost" id="sk2">바로 시작하기 ▶</button></div>`;
   $('op').onclick=()=>{save.intro=1;persist();showStory(INTRO,go)};$('sk2').onclick=go};
  $('b1').onclick=()=>{startMusic();ask(toMap)};
- $('b0')&&($('b0').onclick=()=>{startMusic();save=fresh();persist();updHud();ask(()=>showMap(0))});
+ $('b0')&&($('b0').onclick=()=>{startMusic();save=fresh();persist();updHud();ask(()=>showTut(()=>showMap(0)))});
 }
 function showEnding(){sfx('win');showStory(OUTRO,()=>showMap(2),'<p class="goldbig">시즌 1 완료! 시즌 2 「우주 초파리」에서 만나요</p>')}
 function showMap(v){
