@@ -147,8 +147,8 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
  .tool{grid-template-columns:1fr;grid-template-rows:auto auto;padding:3px;min-height:0;justify-items:center;text-align:center}.tool svg{width:26px;height:26px;grid-row:auto}.tool b{display:none}.tool small{font-size:9.5px;line-height:1.1}.tool:disabled small{display:none}.tool:disabled{min-height:34px}
  .restart,.snd{min-height:32px;font-size:11px;padding:2px}.hud{top:6px;left:6px;gap:4px}.hud div{font-size:11px;padding:3px 8px}.hud b{font-size:13px}#mm{top:6px;right:6px;width:min(26%,170px)}
  .endsvg{max-height:50vh;width:auto;max-width:100%}.ovb h2{font-size:24px}.ovb p{font-size:14px;margin:3px 0}.ovb button{min-height:38px;font-size:15px;padding:5px 12px}.cap{font-size:16px}.memo{padding:10px 12px}.memo h3{font-size:17px}.memo q{font-size:14px}.chip{min-width:78px;padding:3px 6px}.chip svg{width:26px;height:26px}.chip b{font-size:15px}.chip span{font-size:13px}.wmap{max-height:62vh;width:auto;max-width:100%;margin:0 auto}}
-@media(pointer:coarse){.view{padding:0}.items{padding-left:calc(5px + env(safe-area-inset-left))!important}#jumpBtn,#crBtn{right:calc(18px + env(safe-area-inset-right))!important}.joy.look{right:calc(92px + env(safe-area-inset-right))!important}#mm{right:calc(6px + env(safe-area-inset-right))!important}}
-@media(pointer:coarse) and (max-height:520px){.game{grid-template-columns:calc(70px + env(safe-area-inset-left)) minmax(0,1fr)}}
+@media(pointer:coarse){.view{padding:0}.items{padding-left:calc(5px + max(env(safe-area-inset-left),36px))!important}#jumpBtn,#crBtn{right:calc(18px + env(safe-area-inset-right))!important}.joy.look{right:calc(92px + env(safe-area-inset-right))!important}#mm{right:calc(6px + env(safe-area-inset-right))!important}}
+@media(pointer:coarse) and (max-height:520px){.game{grid-template-columns:calc(70px + max(env(safe-area-inset-left),36px)) minmax(0,1fr)}}
 </style>
 </head>
 <body>
