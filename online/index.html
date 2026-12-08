@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#2b1d3a">
+<meta name="theme-color" content="#2b1d3a"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SUPER FLY GUYS 온라인</title>
 <link rel="icon" href="../icon-192.png">
 <style>
@@ -29,10 +29,10 @@ button:disabled{opacity:.45}
 .msg{min-height:20px;font-size:14px;color:#ffb3a8;margin-top:8px}
 .hint{font-size:13px;opacity:.7;margin-top:10px;line-height:1.5}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5;display:none}
-#timer{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:26px;font-weight:800;background:rgba(0,0,0,.45);padding:4px 16px;border-radius:12px}
-#board{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 124px);right:max(10px,env(safe-area-inset-right));background:rgba(0,0,0,.45);border-radius:12px;padding:6px 10px;min-width:140px;font-size:15px}
+#timer{position:absolute;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:26px;font-weight:800;background:rgba(0,0,0,.45);padding:4px 16px;border-radius:12px}
+#board{position:absolute;top:max(6px,env(safe-area-inset-top));right:calc(max(8px,env(safe-area-inset-right)) + var(--mw,170px));background:rgba(0,0,0,.45);border-radius:12px;padding:6px 10px;min-width:140px;font-size:15px}
 #board div{display:flex;align-items:center;gap:7px;padding:2px 0}#board b{margin-left:auto}
-#feed{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%);font-size:14px;width:280px;text-align:center}
+#feed{position:absolute;top:calc(max(6px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%);font-size:13px;width:220px;text-align:center}
 #feed div{background:rgba(0,0,0,.4);border-radius:8px;padding:3px 8px;margin-bottom:4px;animation:fd 4s forwards}
 @keyframes fd{0%,80%{opacity:1}100%{opacity:0}}
 #cross{position:absolute;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%);border:2.5px dashed var(--rc,#d6332a);border-radius:50%;box-shadow:0 0 0 1px #0006,inset 0 0 0 1px #0006;transition:width .15s,height .15s,background .1s}
@@ -59,13 +59,13 @@ button:disabled{opacity:.45}
 .kb{margin:0;padding:4px 0 3px;background:rgba(255,255,255,.08);box-shadow:none;border:2px solid transparent;color:#fff;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center}
 .kb img{width:44px;height:44px}.kb.on{border-color:#ffd54a;background:rgba(255,213,74,.2)}.kb:disabled{opacity:.25}
 .kic{width:30px;height:30px}.plist .x{margin:0 0 0 auto;width:auto;padding:4px 10px;font-size:13px;background:rgba(255,255,255,.15);color:#fff;box-shadow:none}
-#mapw{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top))}#mapw canvas{display:block;border-radius:8px;opacity:.9}
+#mapw{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top))}#mapw canvas{display:block;border-radius:8px;opacity:.9}
 .hide{display:none!important}
-#inv{position:fixed;z-index:8;left:max(8px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:5px;max-height:90vh}
+#inv{position:fixed;z-index:8;left:max(4px,calc(env(safe-area-inset-left) - 22px));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:5px;max-height:90vh}
 #inv .slot{position:relative;width:62px;height:54px;border-radius:12px;background:rgba(20,14,30,.55);border:2px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 #inv .slot.on{border-color:var(--c);background:rgba(255,255,255,.22);box-shadow:0 0 0 2px var(--c)}
 #inv .ic{font-size:22px;line-height:1}#inv .nm{font-size:9px;opacity:.85;white-space:nowrap;margin-top:2px}#inv b{position:absolute;right:4px;top:2px;font-size:11px;color:#ffd54a}#inv i{position:absolute;left:5px;top:2px;font-size:10px;opacity:.6;font-style:normal}#inv em{position:absolute;bottom:-3px;right:2px;font-size:10px;color:#2ecc71;font-style:normal}
-#crB{position:absolute;right:max(30px,env(safe-area-inset-right));bottom:max(116px,calc(env(safe-area-inset-bottom) + 108px));width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+#crB{position:absolute;right:calc(max(22px,env(safe-area-inset-right)) + 90px);bottom:max(34px,calc(env(safe-area-inset-bottom) + 8px));width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 #crB.on{background:rgba(255,213,74,.45);border-color:#ffd54a}
 @media (max-height:430px){#inv .slot{width:50px;height:38px}#inv .ic{font-size:19px}#inv .nm{display:none}#inv{gap:3px}}
 #rot{position:fixed;inset:0;z-index:50;background:#1d1528;display:none;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:30px}
@@ -723,7 +723,7 @@ function animItems(dt){for(const id in bms){const g=bms[id].g;g.rotation.y+=dt*1
 
 /* ---------- 미니맵 ---------- */
 const mapC=document.createElement('canvas'),mapBase=document.createElement('canvas');let mapS=1;
-function drawMapBase(){const{W,D}=L;mapS=Math.min(150/W,110/D);mapBase.width=mapC.width=Math.ceil(W*mapS)+8;mapBase.height=mapC.height=Math.ceil(D*mapS)+8;const q=mapBase.getContext('2d'),S=mapS;q.clearRect(0,0,mapBase.width,mapBase.height);q.save();q.translate(4,4);
+function drawMapBase(){const{W,D}=L;mapS=Math.min(150/W,110/D);mapBase.width=mapC.width=Math.ceil(W*mapS)+8;document.documentElement.style.setProperty('--mw',(mapC.width+8)+'px');mapBase.height=mapC.height=Math.ceil(D*mapS)+8;const q=mapBase.getContext('2d'),S=mapS;q.clearRect(0,0,mapBase.width,mapBase.height);q.save();q.translate(4,4);
  q.fillStyle='rgba(250,240,220,.85)';q.fillRect(0,0,W*S,D*S);for(const f of L.furn){q.fillStyle=f.t==='rug'?'rgba(199,93,74,.35)':'rgba(120,90,60,.55)';q.fillRect(f.x*S,f.z*S,f.w*S,f.d*S)}
  q.fillStyle='#4a3a2a';for(const w of L.walls)q.fillRect(w[0]*S,w[1]*S,Math.max(2,w[2]*S),Math.max(2,w[3]*S));q.strokeStyle='#4a3a2a';q.lineWidth=3;q.strokeRect(0,0,W*S,D*S);q.restore()}
 let mapT=0;function drawMap(dt){mapT-=dt;if(mapT>0)return;mapT=.1;const q=mapC.getContext('2d'),S=mapS;q.clearRect(0,0,mapC.width,mapC.height);q.drawImage(mapBase,0,0);q.save();q.translate(4,4);
