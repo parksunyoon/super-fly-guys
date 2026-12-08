@@ -61,6 +61,7 @@ button:disabled{opacity:.45}
 .kic{width:30px;height:30px}.plist .x{margin:0 0 0 auto;width:auto;padding:4px 10px;font-size:13px;background:rgba(255,255,255,.15);color:#fff;box-shadow:none}
 #mapw{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top))}#mapw canvas{display:block;border-radius:8px;opacity:.9}
 .hide{display:none!important}
+#musB{position:fixed;z-index:9;left:max(8px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
 #inv{position:fixed;z-index:8;left:max(4px,calc(env(safe-area-inset-left) - 22px));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:5px;max-height:90vh}
 #inv .slot{position:relative;width:62px;height:54px;border-radius:12px;background:rgba(20,14,30,.55);border:2px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 #inv .slot.on{border-color:var(--c);background:rgba(255,255,255,.22);box-shadow:0 0 0 2px var(--c)}
@@ -106,7 +107,7 @@ button:disabled{opacity:.45}
 </div></div>
 
 <div id="hud"><div id="feed"></div><div id="timer">3:00</div><div id="board"></div><div id="mapw"></div><div id="cross"></div><div id="pop"></div><div id="big"></div><div id="dizzy">💫 어지러워요!</div><div id="mine">🪰 0</div></div>
-<div id="inv"></div>
+<div id="inv"></div><div id="musB" class="mus" title="음악 켜기/끄기 (M)">🔊</div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><div id="crB">숙이기</div><div id="jumpB">점프</div><div id="thint">왼쪽: 이동 · 화면 끌기: 둘러보기 · 톡 치기: 파리채 · 왼쪽 칸: 아이템 고르기</div></div>
 <div id="rot">📱 휴대폰을 가로로 돌려 주세요</div>
 
@@ -332,10 +333,35 @@ const fp=new T.Group();cam.add(fp);fp.position.set(.36,-.4,-.6);fp.scale.setScal
  fp.rotation.set(-.25,0,-.35);fp.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.userData.c0=o.material.color.getHex();o.material.depthTest=false;if(o.material.transparent)o.material.opacity=.45;o.renderOrder=10}})}
 
 /* ---------- 소리 ---------- */
-let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running')AC.resume();return AC}
+let AC=null,keep=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
+function unlockIOS(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!keep){const sr=8000,n=sr/2,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  keep=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'})));keep.loop=true;keep.setAttribute('playsinline','')}
+ if(keep.paused)keep.play().catch(()=>{})}
+['pointerdown','touchend','click','keydown'].forEach(t=>addEventListener(t,()=>{try{ac();unlockIOS();startMusic()}catch(e){}},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){AC.suspend().catch(()=>{});keep&&keep.pause()}else AC.resume().catch(()=>{})});
+/* 배경음악: 이 페이지에서 직접 만들어 연주 (저작권 없음) */
+const hz=m=>440*2**((m-69)/12);let master=null,musicOn=true,musicStarted=false,mStep=0,mNext=0,song='lobby';
+function note(f,t,dur,type,gain,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+Math.min(.04,dur/4));g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+function drum(f0,f1,t,dur,gain,dest){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+function noise(dur,lp,gain,hiss,dest,t0){const a=AC,b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*(hiss?Math.min(1,i/400)*(1-i/dd.length):(1-i/dd.length)**3);
+ const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type=hiss?'highpass':'lowpass';f.frequency.value=hiss?2500:lp;s.buffer=b;g.gain.value=gain;s.connect(f);f.connect(g);g.connect(dest||a.destination);s.start(t0||0)}
+const CH=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]],MEL=[72,74,76,79,81,84];
+const GM_CH=[[48,52,55],[45,48,52],[41,45,48],[43,47,50]],GM_MEL=[[72,0,76,79,0,76,74,0],[72,0,69,72,76,0,74,0],[69,72,0,77,76,0,72,0],[74,0,71,74,79,0,77,74]];
+const SONGS={
+ lobby:{dt:.3125,step(s,t,m){const bar=Math.floor(s/8)%4;if(s%8===0)for(const n of CH[bar])note(hz(n),t,2.6,'triangle',.022,m);if(s%4===0)note(hz(CH[bar][0]-12),t,.6,'sine',.05,m);if(s%2===0&&Math.random()<.55)note(hz(MEL[Math.floor(Math.random()*MEL.length)]),t,.45,'sine',.028,m)}},
+ game:{dt:.2,step(s,t,m){const bar=Math.floor(s/8)%4,k=s%8,c=GM_CH[bar];
+  note(hz(c[0]-12+(k%4===2?7:0)),t,.2,'triangle',.06,m);if(k===0||k===4)drum(140,50,t,.22,.22,m);if(k===2||k===6)noise(.08,2400,.09,false,m,t);if(k%2)noise(.03,0,.03,true,m,t);
+  if(k===0)for(const n of c)note(hz(n+12),t,1.4,'triangle',.012,m);const mn=GM_MEL[bar][k];if(mn&&s>=16)note(hz(mn),t,.18,'square',.014,m)}},
+ end:{dt:.19,step(s,t,m){const bar=Math.floor(s/8)%4,k=s%8,c=GM_CH[bar];note(hz(c[0]-12+(k%2?7:0)),t,.18,'triangle',.07,m);if(k===0||k===4)drum(150,50,t,.25,.3,m);if(k%2)noise(.04,0,.05,true,m,t);note(hz(c[k%3]+24),t,.17,'triangle',.04,m)}}};
+function setSong(n){if(song===n)return;song=n;mStep=0;if(AC)mNext=AC.currentTime+.15}
+function startMusic(){if(musicStarted||!AC)return;musicStarted=true;master=AC.createGain();master.gain.value=musicOn?.5:0;master.connect(AC.destination);mNext=AC.currentTime+.1;
+ setInterval(()=>{if(!AC||AC.state!=='running')return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;while(mNext<AC.currentTime+.4){const S=SONGS[song];S.step(mStep,mNext,master);mStep++;mNext+=S.dt}},100)}
+function toggleMusic(){musicOn=!musicOn;if(master)master.gain.value=musicOn?.5:0;document.querySelectorAll('.mus').forEach(b=>b.textContent=musicOn?'🔊':'🔇')}
 function beep(f,d,type='square',v=.08,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}
 function whoosh(){const a=ac();if(!a)return;const n=a.sampleRate*.18,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(i/n*Math.PI);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=900;g.gain.value=.25;s.connect(f).connect(g).connect(a.destination);s.start()}
-const SND={swing:whoosh,hit:()=>{beep(220,.08,'square',.12,90);beep(660,.12,'triangle',.08,990)},gold:()=>{[880,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.09),i*70))},
+const SND={swing:whoosh,hit:()=>{const a=ac();if(!a)return;const t=a.currentTime,d=a.destination;noise(.07,1600,.35);drum(300,90,t,.09,.25,d);note(880,t+.04,.16,'triangle',.14,d);note(1319,t+.1,.26,'triangle',.14,d)},gold:()=>{[880,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.09),i*70))},
  tick:()=>beep(660,.1,'sine',.1),go:()=>beep(990,.3,'sine',.12),bonk:()=>beep(160,.25,'sawtooth',.1,60),end:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.1),i*130))}};
 
 /* ---------- 네트워크 ---------- */
@@ -553,15 +579,15 @@ function renderPlist(){renderMode();$('plist').innerHTML=pList().map(p=>`<li><im
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function showRoom(){show('room');$('rcode').textContent=roomCode;renderPlist();history.replaceState(null,'','?room='+roomCode+(Q.get('ps')?'&ps='+Q.get('ps'):''))}
 function show(id){for(const s of['lobby','room','res'])$(s).classList.toggle('hide',s!==id)}
-function leave(){try{net.peer&&net.peer.destroy()}catch(e){}net.peer=null;net.host=false;net.conns={};net.toHost=null;state='lobby';players={};myId=null;
+function leave(){setSong('lobby');try{net.peer&&net.peer.destroy()}catch(e){}net.peer=null;net.host=false;net.conns={};net.toHost=null;state='lobby';players={};myId=null;
  for(const id in kms){scene.remove(kms[id].root);delete kms[id]}clearFlies();syncBoxes([]);syncTraps([]);syncCats([]);power={};inv={basic:1};tool='basic';setTimeout(()=>{setFp();renderInv()},0);$('hud').style.display='none';$('inv').style.display='none';P.cr=false;$('crB').classList.remove('on');$('touch').style.display='none';document.body.classList.remove('playing');history.replaceState(null,'',location.pathname+(Q.get('ps')?'?ps='+Q.get('ps'):''));show('lobby');if(document.pointerLockElement)document.exitPointerLock()}
 
 /* ---------- 게임 진행 (모든 플레이어 공통) ---------- */
-function onStart(m){if(m.level!==undefined)level=m.level;try{document.activeElement&&document.activeElement.blur()}catch(e){}if(m.mode)mode=m.mode;if(m.goal)COOPN=m.goal;if(!net.host&&m.lay!==undefined)setLayout(m.lay,m.th||0);power={};inv={basic:1};tool='basic';setTimeout(()=>{setFp();renderInv()},0);coopLeft=COOPN;state='play';show(null);$('hud').style.display='block';$('inv').style.display='flex';if(IS_TOUCH){$('touch').style.display='block';document.body.classList.add('playing')}
+function onStart(m){setSong('game');if(m.level!==undefined)level=m.level;try{document.activeElement&&document.activeElement.blur()}catch(e){}if(m.mode)mode=m.mode;if(m.goal)COOPN=m.goal;if(!net.host&&m.lay!==undefined)setLayout(m.lay,m.th||0);power={};inv={basic:1};tool='basic';setTimeout(()=>{setFp();renderInv()},0);coopLeft=COOPN;state='play';show(null);$('hud').style.display='block';$('inv').style.display='flex';if(IS_TOUCH){$('touch').style.display='block';document.body.classList.add('playing')}
  const order=pList().map(p=>p.id),s=L.starts[Math.max(0,order.indexOf(myId))%4];
  if(!m.late){P.x=s[0];P.z=s[1];P.yaw=s[2]}P.y=0;P.vy=0;P.pitch=-.1;P.dz=0;mineN=0;$('mine').textContent=mode==='coop'?'남은 벌레 '+COOPN:'🪰 0';$('feed').innerHTML='';clearFlies();syncCats([]);lastCd=9;
  if(!IS_TOUCH)$('big').innerHTML='<small>화면을 클릭하면 시작해요 (마우스로 둘러보기 · 클릭 = 파리채 · WASD 이동 · 스페이스 점프 · C 숙이기 · 숫자키/휠 = 아이템)</small>';}
-function onEnd(m){state='end';$('hud').style.display='none';$('inv').style.display='none';P.cr=false;$('crB').classList.remove('on');$('touch').style.display='none';document.body.classList.remove('playing');if(document.pointerLockElement)document.exitPointerLock();SND.end();
+function onEnd(m){setSong('end');setTimeout(()=>{if(state!=='play')setSong('lobby')},9000);state='end';$('hud').style.display='none';$('inv').style.display='none';P.cr=false;$('crB').classList.remove('on');$('touch').style.display='none';document.body.classList.remove('playing');if(document.pointerLockElement)document.exitPointerLock();SND.end();
  const medal=['🥇','🥈','🥉','4️⃣'];$('rlist').innerHTML=m.rank.map((p,i)=>`<li>${medal[i]}<img class="kic" src="${kiwiIcon(p.ci)}">${esc(p.name)}${p.id===myId?' (나)':''}<b>${p.score}점</b></li>`).join('');
  $('rtitle').textContent=m.mode==='coop'?(m.win?'🎉 집 청소 성공!':'⏰ 시간 초과… 남은 초파리 '+m.cl):(m.rank[0]&&m.rank[0].id===myId?'🏆 우승!':'결과');$('again').classList.toggle('hide',!net.host);$('ahint').textContent=net.host?'':'방장이 한 판 더를 누르면 바로 시작해요.';show('res');
  if(net.host){state='lobby';const lm=lobbyMsg();lm.state='end';bcast(lm)}}
@@ -591,7 +617,7 @@ function splat(pos){const s=new T.Mesh(new T.CircleGeometry(.03,10),splatM.clone
 
 /* ---------- 내 조작 ---------- */
 const keys={};let swing=null,locked=false;
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='Space'){jump();e.preventDefault()}if(e.code==='KeyC'&&!e.repeat)toggleCrouch();if(/^Digit[1-8]$/.test(e.code)&&state==='play'){const k=invList()[+e.code.slice(5)-1];if(k)selectTool(k)}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggleMusic();if(e.code==='Space'){jump();e.preventDefault()}if(e.code==='KeyC'&&!e.repeat)toggleCrouch();if(/^Digit[1-8]$/.test(e.code)&&state==='play'){const k=invList()[+e.code.slice(5)-1];if(k)selectTool(k)}});
 addEventListener('keyup',e=>{keys[e.code]=false});
 function jump(){if(state!=='play'||countdown>0||P.dz>0)return;if(P.cr&&underTable()){pop('탁자 밑에서는 점프할 수 없어요');return}if(P.vy===0&&P.y<=ground(P)+.01)P.vy=7.5}
 const cv=R.domElement;
@@ -801,6 +827,7 @@ $('name').value=localStorage.getItem('sfgo-name')||'';
 const needName=()=>{myName=$('name').value.trim().slice(0,8);if(!myName){setMsg('lmsg','이름을 먼저 적어 주세요');$('name').focus();return false}localStorage.setItem('sfgo-name',myName);ac();return true};
 $('inv').addEventListener('pointerdown',e=>{const sl=e.target.closest('.slot');if(sl){e.stopPropagation();e.preventDefault();selectTool(sl.dataset.k)}});
 ['touchstart','touchmove','touchend','mousedown','click'].forEach(t=>$('inv').addEventListener(t,e=>e.stopPropagation()));
+$('musB').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ac();unlockIOS();startMusic();toggleMusic()});['touchstart','touchend','mousedown','click'].forEach(t=>$('musB').addEventListener(t,e=>e.stopPropagation()));
 $('mk').onclick=()=>{if(needName())makeRoom()};
 $('jn').onclick=()=>{if(needName())joinRoom($('code').value)};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('jn').click()});
