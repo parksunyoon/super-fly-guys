@@ -81,7 +81,7 @@ button:disabled{opacity:.45}
  <div class="or">또는 친구 방에 들어가기</div>
  <div class="row"><input id="code" maxlength="4" placeholder="방 코드" style="text-transform:uppercase;letter-spacing:4px"><button id="jn" class="alt" style="margin-top:0;flex:.7">들어가기</button></div>
  <div class="msg" id="lmsg"></div>
- <div class="hint">⚔️ 경쟁: 3분 동안 많이 잡으면 우승 · 🤝 협동: 다 같이 30마리 잡기<br>🪰 초파리 1 · 🪳 바퀴 3 · 🦗 귀뚜라미 2 · 🐍 뱀 5 · ✨ 황금 초파리 5점<br>🐞 무당벌레·🐱 고양이를 치면 감점 · 🎁 숨은 선물 상자를 찾아보세요 · 친구를 치면 잠깐 어지러워요!</div>
+ <div class="hint">⚔️ 경쟁: 3분 동안 많이 잡으면 우승 · 🤝 협동: 다 같이 30마리 잡기<br>🪰 초파리 1 · 🪳 바퀴 3 · 🦗 귀뚜라미 2 · 🐍 뱀 5 · ✨ 황금 초파리 5점<br>🐞 무당벌레·🐱 고양이를 치면 감점 · 🎁 숨은 선물 상자를 찾아보세요</div>
 </div></div>
 
 <div id="room" class="scr hide"><div class="card">
@@ -370,6 +370,40 @@ const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function peerOpts(){const o={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};const ps=Q.get('ps');if(ps){const[h,p]=ps.split(':');Object.assign(o,{host:h,port:+p||9000,path:'/',secure:false})}return o}
 const pid=code=>'sfgo-'+code.toLowerCase();
 function send(c,m){try{if(c&&c.open)c.send(m)}catch(e){}}
+/* ---------- 중계 연결 (직접 연결이 안 될 때): 무료 공개 MQTT 서버를 거쳐 주고받기 ---------- */
+const MQ_URLS=Q.get('mq')?[Q.get('mq')]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const TE=new TextEncoder(),TD=new TextDecoder();
+class MQ{constructor(url,onMsg){this.url=url;this.onMsg=onMsg;this.n=1;this.ready=false;this.buf=new Uint8Array(0);this.onClose=null;
+ this.p=new Promise((res,rej)=>{let ws;try{ws=new WebSocket(url,['mqtt'])}catch(e){rej(e);return}this.ws=ws;ws.binaryType='arraybuffer';
+  const to=setTimeout(()=>{rej('timeout');try{ws.close()}catch(e){}},7000);
+  this.onCA=ok=>{clearTimeout(to);if(!ok){rej('refused');ws.close();return}this.ready=true;this.ping=setInterval(()=>this.raw(new Uint8Array([0xC0,0])),20000);res(this)};
+  ws.onopen=()=>{this.raw(this.pk(0x10,[new Uint8Array([0,4,77,81,84,84,4,2,0,40]),this.str('sfg'+Math.random().toString(36).slice(2,12))]))};
+  ws.onmessage=e=>this.feed(new Uint8Array(e.data));
+  ws.onerror=()=>{};ws.onclose=()=>{clearTimeout(to);const was=this.ready;this.ready=false;clearInterval(this.ping);rej('closed');if(was&&this.onClose)this.onClose()}})}
+ str(t){const b=TE.encode(t),o=new Uint8Array(b.length+2);o[0]=b.length>>8;o[1]=b.length&255;o.set(b,2);return o}
+ pk(type,parts){let n=parts.reduce((a,p)=>a+p.length,0);const len=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;len.push(d)}while(n>0);
+  const tot=1+len.length+parts.reduce((a,p)=>a+p.length,0),o=new Uint8Array(tot);o[0]=type;o.set(len,1);let k=1+len.length;for(const p of parts){o.set(p,k);k+=p.length}return o}
+ raw(a){try{if(this.ws&&this.ws.readyState===1)this.ws.send(a)}catch(e){}}
+ sub(t){const id=this.n++;this.raw(this.pk(0x82,[new Uint8Array([id>>8,id&255]),this.str(t),new Uint8Array([0])]))}
+ pub(t,m){if(this.ready)this.raw(this.pk(0x30,[this.str(t),TE.encode(JSON.stringify(m))]))}
+ close(){this.onClose=null;try{this.raw(new Uint8Array([0xE0,0]));this.ws.close()}catch(e){}}
+ feed(d){const b=new Uint8Array(this.buf.length+d.length);b.set(this.buf);b.set(d,this.buf.length);let i=0;
+  for(;;){if(b.length-i<2)break;let mul=1,len=0,j=i+1,c,inc=false;do{if(j>=b.length){inc=true;break}c=b[j++];len+=(c&127)*mul;mul*=128}while(c&128);
+   if(inc||b.length<j+len)break;const h=b[i],t=h>>4,body=b.subarray(j,j+len);i=j+len;
+   if(t===2){this.onCA&&this.onCA(body[1]===0)}
+   else if(t===3){const tl=(body[0]<<8)|body[1],topic=TD.decode(body.subarray(2,2+tl));let k=2+tl;if((h>>1)&3)k+=2;let m=null;try{m=JSON.parse(TD.decode(body.subarray(k)))}catch(e){}if(m&&this.onMsg)this.onMsg(topic,m)}}
+  this.buf=b.slice(i)}}
+async function mqAny(onMsg,urls=MQ_URLS){for(const u of urls){try{return await new MQ(u,onMsg).p}catch(e){}}return null}
+const relay={mqs:[],vc:{},cid:null,base:''};
+addEventListener('pagehide',()=>{try{if(net.toHost&&net.toHost.relay)net.toHost.close()}catch(e){}});
+function relayStop(){for(const m of relay.mqs)m.close();relay.mqs=[];relay.vc={}}
+function startHostRelay(code){relayStop();relay.base='sfgo1/'+code;
+ const onMsg=(mq)=>(topic,w)=>{if(!net.host||!w||!w.f)return;let c=relay.vc[w.f];
+  if(!c){if(!w.m||w.m.t!=='hi')return;c=relay.vc[w.f]={open:true,relay:true,mq,cid:w.f,last:now(),send(m){this.mq.pub(relay.base+'/c/'+this.cid,m)},close(){this.open=false;delete relay.vc[this.cid]}}}
+  c.mq=mq;c.last=now();if(w.m.t==='bye'){c.open=false;delete relay.vc[w.f];dropConn(c);return}hostRecv(c,w.m)};
+ MQ_URLS.forEach(u=>{const go=()=>{if(!net.host||relay.base!=='sfgo1/'+code)return;const m=new MQ(u,null);m.onMsg=onMsg(m);m.p.then(()=>{relay.mqs.push(m);m.sub(relay.base+'/h');m.onClose=()=>{relay.mqs=relay.mqs.filter(x=>x!==m);setTimeout(go,2500)}}).catch(()=>setTimeout(go,8000))};go()})}
+setInterval(()=>{if(!net.host)return;for(const id in relay.vc){const c=relay.vc[id];if(now()-c.last>15){c.open=false;delete relay.vc[id];dropConn(c)}}},3000);
+
 function bcast(m){for(const id in net.conns)send(net.conns[id],m)}
 
 /* ---------- 게임 상태 ---------- */
@@ -525,10 +559,11 @@ function aiTick(a,dt){if(countdown>0||a.para>now())return;
 function setMsg(id,t){$(id).textContent=t||''}
 function makeRoom(tries=0){const code=Array.from({length:4},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');setMsg('lmsg','방을 만드는 중…');
  const peer=new Peer(pid(code),peerOpts());net.peer=peer;
- peer.on('open',()=>{net.host=true;roomCode=code;myId='h';players={h:newPlayer('h',myName,myKiwi)};addAI();showRoom();setMsg('lmsg','')});
+ const ready=()=>{if(net.host)return;net.host=true;roomCode=code;myId='h';players={h:newPlayer('h',myName,myKiwi)};addAI();showRoom();setMsg('lmsg','');startHostRelay(code)};
+ peer.on('open',ready);
  peer.on('connection',c=>{c.on('open',()=>{});c.on('data',m=>hostRecv(c,m));c.on('close',()=>dropConn(c));c.on('error',()=>dropConn(c))});
  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<5){peer.destroy();makeRoom(tries+1);return}
-  if(e.type==='peer-unavailable')return;setMsg('lmsg','연결 오류: '+(e.type||e)+' — 인터넷 연결을 확인해 주세요');});
+  if(e.type==='peer-unavailable')return;if(!net.host){mqAny(()=>{}).then(m=>{if(m){m.close();ready()}else setMsg('lmsg','연결 오류: '+(e.type||e)+' — 인터넷 연결을 확인해 주세요')})}});
  peer.on('disconnected',()=>{if(!document.hidden)hostRe()})}
 function hostRe(){const p=net.peer;if(net.host&&p&&p.disconnected&&!p.destroyed){try{p.reconnect()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(hostRe,300)});setInterval(()=>{if(!document.hidden)hostRe()},4000);
@@ -547,16 +582,26 @@ function hostRecv(c,m){
 function dropConn(c){if(!c.pid||!players[c.pid])return;const n=players[c.pid].name;delete players[c.pid];delete net.conns[c.pid];if(kms[c.pid]){scene.remove(kms[c.pid].root);delete kms[c.pid]}
  const lm=lobbyMsg();bcast(lm);onLobby(lm);feed(`🚪 ${n} 님이 나갔어요`)}
 function joinRoom(code){code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){setMsg('lmsg','방 코드 4글자를 입력해 주세요');return}
- if(net.peer&&!net.peer.destroyed)try{net.peer.destroy()}catch(e){}
- setMsg('lmsg','방에 들어가는 중…');const peer=new Peer(undefined,peerOpts());net.peer=peer;let ok=false,tries=0,to=null,t0=0,sawRoom=false;
- const fail=()=>{clearTimeout(to);try{peer.destroy()}catch(e){}setMsg('lmsg',sawRoom?'방장과 연결이 안 돼요. 와이파이로 바꾸거나 방장과 같은 인터넷으로 다시 해 주세요.':'방을 찾지 못했어요. 방장이 게임 화면(방 대기실)을 켜 두었는지 확인하고 다시 눌러 주세요.')};
- const attempt=()=>{if(ok||peer.destroyed||net.peer!==peer)return;tries++;if(now()-t0>45)return fail();
-  if(tries>1)setMsg('lmsg',`방장을 찾는 중… (${tries}번째) 방장은 게임 화면을 켜 두어야 해요`);
-  const c=peer.connect(pid(code),{reliable:true,serialization:'json'});net.toHost=c;clearTimeout(to);to=setTimeout(()=>{if(!ok){sawRoom=sawRoom||!!c.peerConnection;try{c.close()}catch(e){}attempt()}},9000);
-  c.on('open',()=>{if(ok)return;ok=true;clearTimeout(to);net.toHost=c;roomCode=code;send(c,{t:'hi',name:myName,k:myKiwi})});
-  c.on('data',clientRecv);c.on('close',()=>{if(ok&&net.toHost===c&&state!=='lobby')hostGone()})};
- peer.on('open',()=>{t0=now();attempt()});
- peer.on('error',e=>{if(ok)return;if(e.type==='peer-unavailable'){clearTimeout(to);setTimeout(attempt,3000)}else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){setMsg('lmsg','인터넷 연결을 확인해 주세요 ('+e.type+')')}else setMsg('lmsg','연결 오류: '+(e.type||e))})}
+ if(net.peer&&!net.peer.destroyed)try{net.peer.destroy()}catch(e){}relayStop();
+ setMsg('lmsg','방에 들어가는 중…');const peer=new Peer(undefined,peerOpts());net.peer=peer;let ok=false,hi=false,tries=0,to=null,t0=now(),rtc=!Q.get('nortc'),relayOn=false,lastH=now();
+ const done=()=>!ok&&net.peer===peer;
+ const fail=()=>{if(!done())return;clearTimeout(to);try{peer.destroy()}catch(e){}relayStop();setMsg('lmsg','방을 찾지 못했어요. 방 코드가 맞는지, 방장이 게임 화면(방 대기실)을 켜 두었는지 확인하고 다시 눌러 주세요.')};
+ const tick=setInterval(()=>{if(!done()){clearInterval(tick);return}const el=now()-t0;if(el>50){clearInterval(tick);fail();return}
+  if(el>4&&!relayOn)startRelay();if(el>3)setMsg('lmsg',`방장을 찾는 중… ${Math.ceil(el)}초 (방장은 게임 화면을 켜 두어야 해요)`)},1000);
+ const sayHi=c=>{if(hi)return false;hi=true;net.toHost=c;roomCode=code;send(c,{t:'hi',name:myName,k:myKiwi});return true};
+ const attempt=()=>{if(!done()||!rtc||hi)return;tries++;
+  const c=peer.connect(pid(code),{reliable:true,serialization:'json'});clearTimeout(to);to=setTimeout(()=>{if(!hi){try{c.close()}catch(e){}attempt()}},9000);
+  c.on('open',()=>{if(!sayHi(c)){try{c.close()}catch(e){}return}clearTimeout(to)});
+  c.on('data',m=>{if(net.toHost!==c)return;if(m.t==='you')ok=true;clientRecv(m)});c.on('close',()=>{if(ok&&net.toHost===c&&state!=='lobby')hostGone()})};
+ const startRelay=async()=>{relayOn=true;relay.cid='c'+Math.random().toString(36).slice(2,10);relay.base='sfgo1/'+code;
+  for(const u of MQ_URLS){if(!done()&&hi&&net.toHost&&!net.toHost.relay)return;const m=await new MQ(u,(t,msg)=>{if(net.toHost&&net.toHost.mq===m){lastH=now();if(msg.t==='you')ok=true;clientRecv(msg)}}).p.catch(()=>null);if(!m)continue;
+   if(hi&&!(net.toHost&&net.toHost.relay)){m.close();return}relay.mqs.push(m);m.sub(relay.base+'/c/'+relay.cid);
+   const vc={open:true,relay:true,mq:m,send(x){m.pub(relay.base+'/h',{f:relay.cid,m:x})},close(){this.open=false;m.pub(relay.base+'/h',{f:relay.cid,m:{t:'bye'}})}};
+   const hiAt=now();setTimeout(()=>sayHi(vc),300);
+   const ka=setInterval(()=>{if(net.toHost!==vc||!vc.open){clearInterval(ka);return}if(!ok&&now()-hiAt>8){clearInterval(ka);vc.open=false;m.close();relay.mqs=relay.mqs.filter(x=>x!==m);hi=false;relayOn=false;return}send(vc,{t:'ka'});if(ok&&state==='play'&&now()-lastH>12){clearInterval(ka);hostGone()}},2500);
+   m.onClose=()=>{if(net.toHost===vc&&ok)hostGone()};return}};
+ peer.on('open',()=>attempt());
+ peer.on('error',e=>{if(!done())return;if(e.type==='peer-unavailable'){clearTimeout(to);setTimeout(attempt,3000)}else if(!relayOn)startRelay()})}
 function hostGone(){alert2('방장이 나가서 게임이 끝났어요.');leave()}
 function alert2(t){setMsg('lmsg',t)}
 let snap=null;
@@ -585,7 +630,7 @@ function renderPlist(){renderMode();$('plist').innerHTML=pList().map(p=>`<li><im
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function showRoom(){show('room');$('rcode').textContent=roomCode;renderPlist();history.replaceState(null,'','?room='+roomCode+(Q.get('ps')?'&ps='+Q.get('ps'):''))}
 function show(id){for(const s of['lobby','room','res'])$(s).classList.toggle('hide',s!==id)}
-function leave(){setSong('lobby');try{net.peer&&net.peer.destroy()}catch(e){}net.peer=null;net.host=false;net.conns={};net.toHost=null;state='lobby';players={};myId=null;
+function leave(){setSong('lobby');try{if(net.toHost&&net.toHost.relay)net.toHost.close()}catch(e){}relayStop();try{net.peer&&net.peer.destroy()}catch(e){}net.peer=null;net.host=false;net.conns={};net.toHost=null;state='lobby';players={};myId=null;
  for(const id in kms){scene.remove(kms[id].root);delete kms[id]}clearFlies();syncBoxes([]);syncTraps([]);syncCats([]);power={};inv={basic:1};tool='basic';setTimeout(()=>{setFp();renderInv()},0);$('hud').style.display='none';$('inv').style.display='none';P.cr=false;$('crB').classList.remove('on');$('touch').style.display='none';document.body.classList.remove('playing');history.replaceState(null,'',location.pathname+(Q.get('ps')?'?ps='+Q.get('ps'):''));show('lobby');if(document.pointerLockElement)document.exitPointerLock()}
 
 /* ---------- 게임 진행 (모든 플레이어 공통) ---------- */
