@@ -61,6 +61,8 @@ button:disabled{opacity:.45}
 .kic{width:30px;height:30px}.plist .x{margin:0 0 0 auto;width:auto;padding:4px 10px;font-size:13px;background:rgba(255,255,255,.15);color:#fff;box-shadow:none}
 #mapw{position:absolute;right:max(8px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top))}#mapw canvas{display:block;border-radius:8px;opacity:.9}
 .hide{display:none!important}
+#thpick .kb{position:relative}#thpick .kb.sg{outline:2px dashed #ffd54a;outline-offset:1px}#thpick .sgc{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:11px;background:#ffd54a;color:#3a2a00;border-radius:9px;padding:1px 5px;font-weight:700}
+.plist .sgt{font-size:13px;background:rgba(255,213,74,.2);border:1px solid rgba(255,213,74,.6);border-radius:9px;padding:2px 7px;white-space:nowrap}
 #musB{position:fixed;z-index:9;left:max(8px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
 #inv{position:fixed;z-index:8;left:max(4px,calc(env(safe-area-inset-left) - 22px));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:5px;max-height:90vh}
 #inv .slot{position:relative;width:62px;height:54px;border-radius:12px;background:rgba(20,14,30,.55);border:2px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -89,7 +91,7 @@ button:disabled{opacity:.45}
  <button id="share" class="ghost">📨 친구에게 초대 링크 보내기</button>
  <div class="row mode"><button id="mvs" class="mb">⚔️ 경쟁</button><button id="mco" class="mb">🤝 협동</button></div><div class="hint" id="mdesc" style="margin-top:6px"></div>
  <div class="sub" style="margin:10px 0 6px">난이도</div><div class="row" id="lvpick"></div><div class="hint" id="lvdesc" style="margin-top:4px"></div>
- <div class="sub" style="margin:10px 0 6px">장소 고르기</div><div class="kpick" id="thpick"></div>
+ <div class="sub" style="margin:10px 0 6px" id="thlbl">장소 고르기</div><div class="kpick" id="thpick"></div>
  <ul class="plist" id="plist"></ul>
  <div class="row"><button id="aiadd" class="ghost">🤖 AI 친구 추가</button><button id="ailv" class="ghost">🤖 AI 실력: 쉬움</button></div>
  <div class="sub" style="margin:10px 0 6px">내 키위새 바꾸기</div><div class="kpick" id="kpick2"></div>
@@ -517,7 +519,7 @@ function hostSwing(pid_,hits,phits,quiet){const p=players[pid_];if(!p||state!=='
 function snapshot(){const r=v=>Math.round(v*1000)/1000;
  return{t:'s',bx:boxes.map(b=>[b.id,+b.x.toFixed(2),+b.y.toFixed(2),+b.z.toFixed(2)]),tr:traps.map(t=>[t.id,+t.x.toFixed(2),+t.y.toFixed(2),+t.z.toFixed(2),t.open?1:0]),md:mode,cl:coopLeft,tl:Math.ceil(tLeft*10)/10,cd:countdown,f:flies.filter(b=>!b.dead).map(b=>[b.id,r(b.x),r(b.y),r(b.z),Math.round(b.h*100)/100,b.fly?1:0,b.gold?1:0,KINDS.indexOf(b.k)]),ct:cats.map(c=>[c.id,r(c.x),r(c.z),Math.round(c.h*100)/100,Math.round(c.spd*100)/100,c.mad>0?1:c.calm>0?2:0,c.ci]),
   p:pList().map(p=>[p.id,r(p.x),r(p.y),r(p.z),Math.round(p.yw*100)/100,Math.round(p.pt*100)/100,p.sn,p.score,p.cr?1:0])}}
-function lobbyMsg(){return{t:'lobby',mode,theme,level,state,players:pList().map(p=>({id:p.id,name:p.name,ci:p.ci,score:p.score,ai:p.ai?1:0}))}}
+function lobbyMsg(){return{t:'lobby',mode,theme,level,state,players:pList().map(p=>({id:p.id,name:p.name,ci:p.ci,score:p.score,ai:p.ai?1:0,sug:p.sug>=0?p.sug:-1}))}}
 function startGame(){if(!net.host)return;const np=Object.keys(players).length;DF=DIFF[Math.min(4,np)];COOPN=DF.goal;const lay=layoutFor(np),th=theme>=THEMES.length?Math.floor(Math.random()*THEMES.length):theme;setLayout(lay,th);boxes=[];boxT=[];for(let i=0;i<2+lay;i++)spawnBox();traps=[];flies=[];nextFly=1;const kl=[];{const mx=LEVELS[level].mix;for(const k in mx)if(k!=='fly')for(let j=0;j<Math.round(DF.n*mx[k]);j++)kl.push(k);if(level===2){const ns=kl.filter(k=>k==='snake').length,cap=1+(lay>=1?1:0);for(let j=ns;j>cap;j--){kl.splice(kl.indexOf('snake'),1);kl.push('roach')}}kl.sort(()=>Math.random()-.5)}
  for(let i=0;i<DF.n;i++){let q;do{q=[rnd(.6,L.W-.6),rnd(.6,L.D-.6)]}while(wallHit(q[0],q[1],.3));flies.push(mkBug(kl[i]||'fly',q))}if(level===2&&!flies.some(b=>b.k==='snake'))flies.push(mkBug('snake'));for(let i=0;i<LEVELS[level].lady;i++)flies.push(mkBug('lady'));cats=[];for(let i=0;i<LEVELS[level].cats+(level===2&&lay>=1?1:0)-(level===2&&lay===0?1:0);i++)cats.push(mkCatState(i));
  tLeft=mode==='coop'?DF.ct:DUR;countdown=3.2;spawned=DF.n;coopLeft=COOPN;coopWin=false;goldT=rnd(15,22);for(const p of Object.values(players))p.score=0;{const order=pList().map(p=>p.id);for(const a of aiList()){aiReset(a);const st=L.starts[order.indexOf(a.id)%4];a.x=st[0];a.z=st[1];a.yw=st[2]}}const m={t:'start',mode,lay,th,np,goal:COOPN,level};bcast(m);onStart(m)}
@@ -578,6 +580,7 @@ function hostRecv(c,m){
  else if(m.t==='trap')hostTrap(c.pid,+m.x,+m.y,+m.z);
  else if(m.t==='treat')hostTreat(c.pid,m.cid);
  else if(m.t==='anti')hostAnti(c.pid);
+ else if(m.t==='sug'){if(state!=='play'){p.sug=m.th>=-1&&m.th<=THEMES.length?m.th:-1;const lm=lobbyMsg();bcast(lm);onLobby(lm);if(p.sug>=0)feed(`💡 ${esc(p.name)} 님이 ${thInfo(p.sug)[1]}을(를) 제안했어요`)}}
  else if(m.t==='pick'){if(state!=='play'&&m.k>=0&&m.k<6&&!Object.values(players).some(o=>o!==p&&o.ci===m.k)){p.ci=m.k;p.col=COLS[m.k];const lm=lobbyMsg();bcast(lm);onLobby(lm)}}}
 function dropConn(c){if(!c.pid||!players[c.pid])return;const n=players[c.pid].name;delete players[c.pid];delete net.conns[c.pid];if(kms[c.pid]){scene.remove(kms[c.pid].root);delete kms[c.pid]}
  const lm=lobbyMsg();bcast(lm);onLobby(lm);feed(`🚪 ${n} 님이 나갔어요`)}
@@ -617,13 +620,16 @@ function clientRecv(m){
  else if(m.t==='bite')onBite(m);
  else if(m.t==='gi')onItem(m);
  else if(m.t==='end')onEnd(m)}
-function onLobby(m){if(m.mode)mode=m.mode;if(m.level!==undefined)level=m.level;if(m.theme!==undefined)theme=m.theme;if(!net.host){const keep={};for(const p of m.players){const o=players[p.id]||newPlayer(p.id,p.name,p.ci);o.name=p.name;o.ai=!!p.ai;o.ci=p.ci;o.col=COLS[p.ci];o.score=p.score;keep[p.id]=o}
+function onLobby(m){if(m.mode)mode=m.mode;if(m.level!==undefined)level=m.level;if(m.theme!==undefined)theme=m.theme;if(!net.host){const keep={};for(const p of m.players){const o=players[p.id]||newPlayer(p.id,p.name,p.ci);o.name=p.name;o.ai=!!p.ai;o.ci=p.ci;o.col=COLS[p.ci];o.score=p.score;o.sug=p.sug;keep[p.id]=o}
   for(const id in kms)if(!keep[id]){scene.remove(kms[id].root);delete kms[id]}players=keep}
  renderPlist()}
 function renderLevel(){const el=$('lvpick');el.innerHTML=LEVELS.map((l,i)=>`<button class="mb${i===level?' on':''}" data-l="${i}" ${net.host?'':'disabled'}>${['🙂','😮','😈'][i]} ${l.n}</button>`).join('');for(const b of el.querySelectorAll('[data-l]'))b.onclick=()=>{level=+b.dataset.l;hostLobby()};$('lvdesc').textContent=['초파리와 바퀴벌레만 나와요.','귀뚜라미, 무당벌레(치면 -2점), 고양이(치면 -3점)가 나와요.','뱀(두 번 쳐야 잡혀요, 물리면 3초 마비)과 고양이가 더 나와요.'][level]}
-function renderTheme(){renderLevel();const el=$('thpick');el.innerHTML=[...THEMES.map((t,i)=>[i,t.ic,t.name]),[THEMES.length,'🎲','랜덤']].map(([i,ic,n])=>`<button class="kb${i===theme?' on':''}" data-t="${i}" ${net.host?'':'disabled'}><span style="font-size:24px">${ic}</span><span>${n}</span></button>`).join('');for(const b of el.querySelectorAll('[data-t]'))b.onclick=()=>{theme=+b.dataset.t;hostLobby()}}
+function thInfo(i){return i===THEMES.length?['🎲','랜덤']:[THEMES[i].ic,THEMES[i].name]}
+function renderTheme(){renderLevel();const el=$('thpick'),me=players[myId],my=me&&me.sug>=0?me.sug:-1;$('thlbl').textContent=net.host?'장소 고르기 (💡 = 친구가 제안한 곳)':'장소 제안하기 (누르면 방장에게 💡 제안돼요)';
+ el.innerHTML=[...THEMES.map((t,i)=>i),THEMES.length].map(i=>{const[ic,n]=thInfo(i),cnt=pList().filter(p=>p.sug===i).length;return `<button class="kb${i===theme?' on':''}${i===my&&!net.host?' sg':''}" data-t="${i}"><span style="font-size:24px">${ic}</span><span>${n}</span>${cnt?`<em class="sgc">💡${cnt}</em>`:''}</button>`}).join('');
+ for(const b of el.querySelectorAll('[data-t]'))b.onclick=()=>{const t=+b.dataset.t;if(net.host){theme=t;hostLobby()}else{const v=my===t?-1:t;if(me)me.sug=v;send(net.toHost,{t:'sug',th:v});renderTheme();renderPlist()}}}
 function renderMode(){renderTheme();$('mvs').classList.toggle('on',mode==='vs');$('mco').classList.toggle('on',mode==='coop');$('mdesc').innerHTML=mode==='vs'?'3분 동안 가장 많이 잡은 키위가 우승! 인원이 많을수록 집이 넓어지고 초파리가 빨라져요.':`다 같이 제한 시간 안에 초파리를 모두 잡아요! (인원이 많을수록 목표가 늘어나요) ✨황금 초파리는 +10초`;for(const b of['mvs','mco'])$(b).disabled=!net.host}
-function renderPlist(){renderMode();$('plist').innerHTML=pList().map(p=>`<li><img class="kic" src="${kiwiIcon(p.ci)}">${esc(p.name)}${p.id===myId?' (나)':''}${p.id==='h'?' 👑':''}${p.ai&&net.host?`<button class="x" data-ai="${p.id}">빼기</button>`:''}</li>`).join('');
+function renderPlist(){renderMode();$('plist').innerHTML=pList().map(p=>`<li><img class="kic" src="${kiwiIcon(p.ci)}">${esc(p.name)}${p.id===myId?' (나)':''}${p.id==='h'?' 👑':''}${p.sug>=0&&p.id!=='h'?`<span class="sgt" title="제안한 장소">💡${thInfo(p.sug)[0]} ${thInfo(p.sug)[1]}</span>`:''}${p.ai&&net.host?`<button class="x" data-ai="${p.id}">빼기</button>`:''}</li>`).join('');
  for(const b of $('plist').querySelectorAll('[data-ai]'))b.onclick=()=>{delete players[b.dataset.ai];hostLobby()};
  $('ailv').textContent='🤖 AI 실력: '+AILV[aiLv].n;$('ailv').classList.toggle('hide',!net.host||!aiList().length);$('aiadd').classList.toggle('hide',!net.host||Object.keys(players).length>=PMAX||state==='play');renderPicker('kpick2');
  $('go').classList.toggle('hide',!net.host);$('rhint').textContent=net.host?'친구가 들어오면 시작을 눌러 주세요. 혼자서도 연습할 수 있어요.':'방장이 시작하기를 기다리는 중…';renderBoard()}
