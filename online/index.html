@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2b1d3a"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SUPER FLY GUYS 온라인</title>
-<link rel="icon" href="../icon-192.png">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#1d1528;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
@@ -899,4 +899,5 @@ $('share').onclick=async()=>{const url=location.origin+location.pathname+'?room=
 if(Q.get('room')){$('code').value=Q.get('room').toUpperCase();setMsg('lmsg','이름을 적고 "들어가기"를 눌러 주세요')}
 window.__sfgo={cms,get cats(){return cats},bms,get boxes(){return boxes},L,get layout(){return LI},set tLeft(v){tLeft=v},get players(){return players},get mode(){return mode},get coopLeft(){return coopLeft},P,get flies(){return flies},get fms(){return fms},get state(){return state},doSwing,startGame,selectTool,toggleCrouch,jump,underTable,get inv(){return inv},get tool(){return tool},get traps(){return traps},eye,onItem,net,get myId(){return myId},get roomCode(){return roomCode}};
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>

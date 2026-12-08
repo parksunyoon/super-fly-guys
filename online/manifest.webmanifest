@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "SUPER FLY GUYS 온라인",
+  "short_name": "SFG 온라인",
+  "description": "친구와 함께 초파리를 잡는 SUPER FLY GUYS 온라인 멀티플레이 (경쟁 + 협동)",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1d1528",
+  "theme_color": "#2b1d3a",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
