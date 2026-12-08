@@ -367,7 +367,7 @@ const SND={swing:whoosh,hit:()=>{const a=ac();if(!a)return;const t=a.currentTime
 /* ---------- 네트워크 ---------- */
 const net={peer:null,host:false,conns:{},toHost:null,myId:null};
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-function peerOpts(){const o={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};const ps=Q.get('ps');if(ps){const[h,p]=ps.split(':');Object.assign(o,{host:h,port:+p||9000,path:'/',secure:false})}return o}
+function peerOpts(){const o={debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};const ps=Q.get('ps');if(ps){const[h,p]=ps.split(':');Object.assign(o,{host:h,port:+p||9000,path:'/',secure:false})}return o}
 const pid=code=>'sfgo-'+code.toLowerCase();
 function send(c,m){try{if(c&&c.open)c.send(m)}catch(e){}}
 function bcast(m){for(const id in net.conns)send(net.conns[id],m)}
@@ -529,7 +529,9 @@ function makeRoom(tries=0){const code=Array.from({length:4},()=>ALPH[Math.floor(
  peer.on('connection',c=>{c.on('open',()=>{});c.on('data',m=>hostRecv(c,m));c.on('close',()=>dropConn(c));c.on('error',()=>dropConn(c))});
  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<5){peer.destroy();makeRoom(tries+1);return}
   if(e.type==='peer-unavailable')return;setMsg('lmsg','연결 오류: '+(e.type||e)+' — 인터넷 연결을 확인해 주세요');});
- peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+ peer.on('disconnected',()=>{if(!document.hidden)hostRe()})}
+function hostRe(){const p=net.peer;if(net.host&&p&&p.disconnected&&!p.destroyed){try{p.reconnect()}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(hostRe,300)});setInterval(()=>{if(!document.hidden)hostRe()},4000);
 function hostRecv(c,m){
  if(m.t==='hi'){if(Object.keys(players).length>=PMAX){const a=aiList().pop();if(a)delete players[a.id]}const used=new Set(Object.values(players).map(p=>p.ci));if(Object.keys(players).length>=PMAX){send(c,{t:'full'});setTimeout(()=>c.close(),500);return}
   let ci=m.k>=0&&m.k<6&&!used.has(m.k)?m.k:0;while(used.has(ci))ci++;const id='c'+(nextFly+++Math.floor(Math.random()*1e4));c.pid=id;net.conns[id]=c;const p=newPlayer(id,(m.name||'키위').slice(0,8),ci);p.x=1.2;p.z=4.5;players[id]=p;
@@ -545,12 +547,16 @@ function hostRecv(c,m){
 function dropConn(c){if(!c.pid||!players[c.pid])return;const n=players[c.pid].name;delete players[c.pid];delete net.conns[c.pid];if(kms[c.pid]){scene.remove(kms[c.pid].root);delete kms[c.pid]}
  const lm=lobbyMsg();bcast(lm);onLobby(lm);feed(`🚪 ${n} 님이 나갔어요`)}
 function joinRoom(code){code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){setMsg('lmsg','방 코드 4글자를 입력해 주세요');return}
- setMsg('lmsg','방에 들어가는 중…');const peer=new Peer(undefined,peerOpts());net.peer=peer;let ok=false;
- peer.on('open',()=>{const c=peer.connect(pid(code),{reliable:true,serialization:'json'});net.toHost=c;
-  const to=setTimeout(()=>{if(!ok){setMsg('lmsg','방을 찾지 못했어요. 코드를 다시 확인해 주세요.');peer.destroy()}},12000);
-  c.on('open',()=>{ok=true;clearTimeout(to);roomCode=code;send(c,{t:'hi',name:myName,k:myKiwi})});
-  c.on('data',clientRecv);c.on('close',()=>{if(state!=='lobby')hostGone()});});
- peer.on('error',e=>{if(e.type==='peer-unavailable')setMsg('lmsg','그 코드의 방이 없어요. 코드를 다시 확인해 주세요.');else setMsg('lmsg','연결 오류: '+(e.type||e))})}
+ if(net.peer&&!net.peer.destroyed)try{net.peer.destroy()}catch(e){}
+ setMsg('lmsg','방에 들어가는 중…');const peer=new Peer(undefined,peerOpts());net.peer=peer;let ok=false,tries=0,to=null,t0=0,sawRoom=false;
+ const fail=()=>{clearTimeout(to);try{peer.destroy()}catch(e){}setMsg('lmsg',sawRoom?'방장과 연결이 안 돼요. 와이파이로 바꾸거나 방장과 같은 인터넷으로 다시 해 주세요.':'방을 찾지 못했어요. 방장이 게임 화면(방 대기실)을 켜 두었는지 확인하고 다시 눌러 주세요.')};
+ const attempt=()=>{if(ok||peer.destroyed||net.peer!==peer)return;tries++;if(now()-t0>45)return fail();
+  if(tries>1)setMsg('lmsg',`방장을 찾는 중… (${tries}번째) 방장은 게임 화면을 켜 두어야 해요`);
+  const c=peer.connect(pid(code),{reliable:true,serialization:'json'});net.toHost=c;clearTimeout(to);to=setTimeout(()=>{if(!ok){sawRoom=sawRoom||!!c.peerConnection;try{c.close()}catch(e){}attempt()}},9000);
+  c.on('open',()=>{if(ok)return;ok=true;clearTimeout(to);net.toHost=c;roomCode=code;send(c,{t:'hi',name:myName,k:myKiwi})});
+  c.on('data',clientRecv);c.on('close',()=>{if(ok&&net.toHost===c&&state!=='lobby')hostGone()})};
+ peer.on('open',()=>{t0=now();attempt()});
+ peer.on('error',e=>{if(ok)return;if(e.type==='peer-unavailable'){clearTimeout(to);setTimeout(attempt,3000)}else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){setMsg('lmsg','인터넷 연결을 확인해 주세요 ('+e.type+')')}else setMsg('lmsg','연결 오류: '+(e.type||e))})}
 function hostGone(){alert2('방장이 나가서 게임이 끝났어요.');leave()}
 function alert2(t){setMsg('lmsg',t)}
 let snap=null;
@@ -837,8 +843,8 @@ $('go').onclick=()=>{ac();startGame()};
 $('again').onclick=()=>{ac();startGame()};
 $('leave').onclick=leave;$('rleave').onclick=leave;
 $('share').onclick=async()=>{const url=location.origin+location.pathname+'?room='+roomCode;const text=`SUPER FLY GUYS 온라인에서 초파리 잡기 대결하자! 방 코드: ${roomCode}`;
- try{if(navigator.share){await navigator.share({title:'SUPER FLY GUYS 온라인',text,url});return}}catch(e){return}
- try{await navigator.clipboard.writeText(text+'\n'+url);setMsg('rmsg','초대 링크를 복사했어요. 카톡에 붙여넣기 하세요!')}catch(e){setMsg('rmsg','주소: '+url)}};
+ try{if(navigator.share){await navigator.share({title:'SUPER FLY GUYS 온라인',text,url});setMsg('rmsg','친구가 들어올 때까지 이 화면을 켜 두세요');return}}catch(e){return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);setMsg('rmsg','초대 링크를 복사했어요. 카톡에 붙여넣기 하고, 친구가 들어올 때까지 이 화면을 켜 두세요!')}catch(e){setMsg('rmsg','주소: '+url)}};
 if(Q.get('room')){$('code').value=Q.get('room').toUpperCase();setMsg('lmsg','이름을 적고 "들어가기"를 눌러 주세요')}
 window.__sfgo={cms,get cats(){return cats},bms,get boxes(){return boxes},L,get layout(){return LI},set tLeft(v){tLeft=v},get players(){return players},get mode(){return mode},get coopLeft(){return coopLeft},P,get flies(){return flies},get fms(){return fms},get state(){return state},doSwing,startGame,selectTool,toggleCrouch,jump,underTable,get inv(){return inv},get tool(){return tool},get traps(){return traps},eye,onItem,net,get myId(){return myId},get roomCode(){return roomCode}};
 </script>
