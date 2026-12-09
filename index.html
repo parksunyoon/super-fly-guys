@@ -979,8 +979,8 @@ function showTut(go){
 function showTitle(){
  $('ovb').innerHTML=`<svg class="endsvg" viewBox="0 0 800 300" role="img" aria-label="파리채를 든 퇴치맨과 초파리들"><rect width="800" height="300" rx="22" fill="#2a2440"/>${buzz(7,560,130,180)}<g class="hop">${hero(230,170,1.25,{vest:1,sw:1})}</g><text x="560" y="270" text-anchor="middle" font-size="22" fill="#6cbf4a">키위마켓 알바 · 초파리 퇴치맨</text></svg>
  <h2 class="logo">SUPER FLY GUYS</h2><p class="lines"><span>월세가 밀린 백수 키위맨이 키위마켓에서 구한 알바는 바로 <b>초파리 퇴치맨</b>!</span><span>세 마을을 돌며 벌레를 잡고 돈을 벌어요.</span><span>마을마다 마지막 집에는 우주에서 온 보스 초파리가 기다려요.</span></p>
- <div class="btns"><button id="b1">▶ 게임 시작</button>${save.reached||save.gold?'<button class="ghost" id="b0">처음부터 새로</button>':''}</div>`;
- $('ov').hidden=false;
+ <div class="btns"><button id="b1">▶ 혼자 하기</button><button id="bon" style="background:#7fc8ff;color:#10233a">👥 친구와 온라인으로</button>${save.reached||save.gold?'<button class="ghost" id="b0">처음부터 새로</button>':''}</div>`;
+ $('ov').hidden=false;$('bon').onclick=()=>{location.href='online/'};
  const toMap=()=>showTut(()=>showMap(maxV()));
  const ask=go=>{$('ovb').innerHTML=`<svg class="endsvg" viewBox="0 0 800 260" role="img" aria-label="키위마켓 공고를 보는 키위맨"><rect width="800" height="260" rx="22" fill="#2a2440"/>${hero(250,140,1,{star:1})}<g transform="translate(470 30)"><rect width="150" height="200" rx="22" fill="#15110c"/><rect x="10" y="14" width="130" height="172" rx="12" fill="#fff"/><rect x="10" y="14" width="130" height="34" rx="12" fill="#6cbf4a"/><text x="75" y="38" text-anchor="middle" font-size="15" fill="#fff">키위마켓</text>${flyIcon(75,110,2.4)}</g></svg>
   <h2>오프닝 스토리를 볼까요?</h2><p>월세가 밀린 백수 키위맨이 키위마켓에서 수상한 알바를 구하는 이야기예요. 1분이면 봐요.</p>
