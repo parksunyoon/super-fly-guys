@@ -147,7 +147,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
  .tool{grid-template-columns:1fr;grid-template-rows:auto auto;padding:3px;min-height:0;justify-items:center;text-align:center}.tool svg{width:26px;height:26px;grid-row:auto}.tool b{display:none}.tool small{font-size:9.5px;line-height:1.1}.tool:disabled small{display:none}.tool:disabled{min-height:34px}
  .restart,.snd{min-height:32px;font-size:11px;padding:2px}.hud{top:6px;left:6px;gap:4px}.hud div{font-size:11px;padding:3px 8px}.hud b{font-size:13px}#mm{top:6px;right:6px;width:min(26%,170px)}
  .endsvg{max-height:50vh;width:auto;max-width:100%}.ovb h2{font-size:24px}.ovb p{font-size:14px;margin:3px 0}.ovb button{min-height:38px;font-size:15px;padding:5px 12px}.cap{font-size:16px}.memo{padding:10px 12px}.memo h3{font-size:17px}.memo q{font-size:14px}.chip{min-width:78px;padding:3px 6px}.chip svg{width:26px;height:26px}.chip b{font-size:15px}.chip span{font-size:13px}.wmap{max-height:62vh;width:auto;max-width:100%;margin:0 auto}}
-@media(pointer:coarse){.view{padding:0}.items{padding-left:calc(5px + max(env(safe-area-inset-left),36px))!important}#jumpBtn,#crBtn{right:calc(18px + env(safe-area-inset-right))!important}.joy.look{right:calc(92px + env(safe-area-inset-right))!important}#mm{right:calc(6px + env(safe-area-inset-right))!important}}
+@media(pointer:coarse){.view{padding:0}.items{padding-left:calc(5px + max(env(safe-area-inset-left),36px))!important}#jumpBtn,#crBtn{right:calc(18px + env(safe-area-inset-right))!important}#homeBtn{top:6px;right:calc(min(26%,170px) + 16px + env(safe-area-inset-right));width:38px;height:38px;background:#15110cb8;font-size:18px!important}.joy.look{right:calc(92px + env(safe-area-inset-right))!important}#mm{right:calc(6px + env(safe-area-inset-right))!important}}
 @media(pointer:coarse) and (max-height:520px){.game{grid-template-columns:calc(70px + max(env(safe-area-inset-left),36px)) minmax(0,1fr)}}
 .lines span{display:block;margin:2px 0;word-break:keep-all}
 .tutg{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0}.tutc{background:#f6ead014;border:1px solid #f6ead022;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.tutc i{font-style:normal;font-size:24px;line-height:1.2;font-family:Jua,sans-serif}.tutc b{font-size:15px;color:var(--gold)}.tutc span{font-size:12.5px;opacity:.8}
@@ -159,7 +159,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <main class="game">
   <aside class="items"><p class="brand">SUPER FLY<br><i>GUYS</i></p><h2>아이템</h2><div id="tools" style="display:contents"></div>
     <div class="keys">이동: 방향키 / WASD<br>보기: 마우스<br>휘두르기·뿌리기: 클릭<br>다시 시작: R<br>점프: 스페이스<br>숙이기: C<br>살금살금: Shift<br>도구: 1~9, 0</div>
-    <button class="restart" id="fs">⛶ 전체 화면</button><button class="restart" id="tomap">🗺 레벨 지도</button><button class="restart" id="rst">↻ 레벨 다시 시작</button><button class="snd" id="snd">음악 끄기</button></aside>
+    <button class="restart" id="fs">⛶ 전체 화면</button><button class="restart" id="tohome">🏠 처음 화면</button><button class="restart" id="tomap">🗺 레벨 지도</button><button class="restart" id="rst">↻ 레벨 다시 시작</button><button class="snd" id="snd">음악 끄기</button></aside>
   <section class="view" id="view">
     <canvas id="cv"></canvas>
     <div class="hud">
@@ -179,7 +179,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
     <div class="elec" id="elec"></div>
     <div class="hint" id="hint">화면을 클릭하면 전체 화면이 되고 마우스가 고정돼요 · Esc로 해제</div>
     <div class="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
-    <div class="tbtn"><button id="jumpBtn" aria-label="점프">점프</button><button id="crBtn" aria-label="숙이기">숙이기</button></div>
+    <div class="tbtn"><button id="jumpBtn" aria-label="점프">점프</button><button id="crBtn" aria-label="숙이기">숙이기</button><button id="homeBtn" aria-label="처음 화면">🏠</button></div>
     <div class="joy" id="joy" aria-label="이동 조이스틱"><i id="knob"></i><span>이동</span></div><div class="joy look" id="joyL" aria-label="화면 돌리기 조이스틱"><i id="knobL"></i><span>보기</span></div>
     <div class="ov" id="ov"><div class="ovb" id="ovb"></div></div>
   </section>
@@ -1007,13 +1007,13 @@ function showMap(v){setSong('game');
    ${open?'':'<g transform="translate(18 14)"><rect x="-11" y="-4" width="22" height="17" rx="3" fill="#241a10"/><path d="M-6 -4v-5a6 6 0 0 1 12 0v5" stroke="#241a10" stroke-width="4" fill="none"/><circle cy="4" r="2.5" fill="#f4c534"/></g>'}
    ${done?`<text y="52" text-anchor="middle" font-size="20" fill="#f4c534" stroke="#241a10" stroke-width="4" paint-order="stroke">${stars(save.stars[gi])}</text>`:`<text y="50" text-anchor="middle" font-size="15" fill="#fff" stroke="#241a10" stroke-width="4" paint-order="stroke">${esc(l.name)}</text>`}${l.boss?'<g class="bbub" transform="translate(-128 -40)"><path d="M70 -6L96 2L70 10Z" fill="#d6332a"/><rect x="-80" y="-20" width="152" height="36" rx="16" fill="#fff" stroke="#d6332a" stroke-width="3"/><text x="-4" y="5" text-anchor="middle" font-size="17" fill="#d6332a">슈퍼초파리 출몰!</text></g>':''}</g>`}).join('');
  const tabs=VIL.map((x,i)=>`<button class="vtab${i===v?' on':''}" data-v="${i}" ${i>maxV()?'disabled':''}>${i>maxV()?'🔒 ':''}마을 ${i+1} · ${x.name}${i>maxV()&&i===maxV()+1?` · ⭐ ${starsIn(i-1)}/${NEEDST}`:''}</button>`).join('');
- $('ovb').innerHTML=`<div class="maphead"><h2 class="logo">SUPER FLY GUYS</h2><span class="goldbig">골드 ${save.gold}</span><button class="ghost" id="mshop">상점</button>${save.stars[29]?'<button class="ghost" id="mend">🚀 엔딩 다시 보기</button>':''}</div>
+ $('ovb').innerHTML=`<div class="maphead"><h2 class="logo">SUPER FLY GUYS</h2><span class="goldbig">골드 ${save.gold}</span><button class="ghost" id="mshop">상점</button><button class="ghost" id="mhome">🏠 처음 화면</button>${save.stars[29]?'<button class="ghost" id="mend">🚀 엔딩 다시 보기</button>':''}</div>
  <div class="vtabs">${tabs}</div>
  <svg class="wmap" viewBox="0 0 1000 620" role="group" aria-label="${esc(V.name)} 의뢰 지도"><rect width="1000" height="620" rx="24" fill="${V.grass}"/>
   <path d="M1000 0C930 120 990 220 860 260S690 330 715 420S610 560 560 620" stroke="${V.river}" stroke-width="46" fill="none"/><path d="M1000 0C930 120 990 220 860 260S690 330 715 420S610 560 560 620" stroke="${V.river2}" stroke-width="10" fill="none" stroke-dasharray="18 30"/>
   ${trees}${deco}<path d="${path}" stroke="#8a5a35" stroke-width="22" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${path}" stroke="#d9b98a" stroke-width="12" fill="none" stroke-dasharray="2 14" stroke-linecap="round"/>${nodes}</svg>
  <p style="opacity:.85">${esc(V.desc)} 열린 집을 눌러 의뢰서를 보세요.</p>`;
- $('ov').hidden=false;$('mshop').onclick=()=>showShop(()=>showMap(v));$('mend')&&($('mend').onclick=showEnding);
+ $('ov').hidden=false;$('mhome').onclick=()=>goHome();$('mshop').onclick=()=>showShop(()=>showMap(v));$('mend')&&($('mend').onclick=showEnding);
  document.querySelectorAll('.vtab').forEach(b=>b.onclick=()=>showMap(+b.dataset.v));
  document.querySelectorAll('.node.open').forEach(n=>{const go=()=>showBrief(+n.dataset.i);n.onclick=go;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()}});
 }
@@ -1175,7 +1175,7 @@ function lockMouse(){if(document.pointerLockElement!==view){try{const p=view.req
 $('fs').onclick=()=>{if(isFull()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{fsWarn=false;goFull()}};
 const updFs=()=>{$('fs').textContent=isFull()?'⛶ 전체 화면 끄기':'⛶ 전체 화면'};document.addEventListener('fullscreenchange',updFs);document.addEventListener('webkitfullscreenchange',updFs);
 let mpos=null;view.addEventListener('pointerleave',()=>{mpos=null});
-const restart=()=>{if(!L)return;try{document.exitPointerLock()}catch(e){}start(li)};$('rst').onclick=restart;$('tomap').onclick=()=>{if(L)showMap(L.v)};
+const restart=()=>{if(!L)return;try{document.exitPointerLock()}catch(e){}start(li)};$('rst').onclick=restart;$('tomap').onclick=()=>{if(L)showMap(L.v)};function goHome(){run=false;try{document.exitPointerLock()}catch(e){}setSong('epic');showTitle()}$('tohome').onclick=goHome;$('homeBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();goHome()});
 addEventListener('keydown',e=>{if(!run)return;if(KM[e.code]){K[KM[e.code]]=1;e.preventDefault()}if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyR'){restart();return}
  if(e.code==='KeyC'||e.code==='ControlLeft'){e.preventDefault();if(!e.repeat)crouch()}
  const m=e.code.startsWith('Digit')?ORDER[(+e.code.slice(5)+9)%10]:null;if(m)pick(m)});
