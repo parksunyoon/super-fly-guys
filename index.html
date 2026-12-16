@@ -68,6 +68,7 @@ h1,h2,h3,button,.hud b,.pop,.tool b{font-family:Jua,"Gowun Dodum",sans-serif;fon
 .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#15110cbb;font-size:13px;padding:4px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#15110ce8;padding:16px;cursor:default;z-index:4;overflow:auto}
 .ov[hidden]{display:none}
+.pz{position:absolute;inset:0;display:grid;place-items:center;background:#15110cd0;z-index:6;text-align:center;color:#f6ead0;font-size:22px;font-weight:800;cursor:pointer}.pz[hidden]{display:none}.pz small{display:block;font-size:15px;font-weight:500;margin-top:8px;opacity:.85}
 .ovb{max-width:980px;width:100%;text-align:center}
 .ovb h2{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px;color:var(--gold)}
 .ovb p{margin:6px 0}
@@ -182,6 +183,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
     <div class="tbtn"><button id="jumpBtn" aria-label="점프">점프</button><button id="crBtn" aria-label="숙이기">숙이기</button><button id="homeBtn" aria-label="처음 화면">🏠</button></div>
     <div class="joy" id="joy" aria-label="이동 조이스틱"><i id="knob"></i><span>이동</span></div><div class="joy look" id="joyL" aria-label="화면 돌리기 조이스틱"><i id="knobL"></i><span>보기</span></div>
     <div class="ov" id="ov"><div class="ovb" id="ovb"></div></div>
+    <div class="pz" id="pz" hidden><div>⏸ 잠깐 멈춤<small>화면을 누르면 계속해요</small></div></div>
   </section>
 </main>
 <div class="rot"><div><b>📱</b>휴대폰을 가로로 돌려 주세요</div></div>
@@ -1198,6 +1200,13 @@ const joy={x:0,y:0,id:null},joyL={x:0,y:0,id:null};for(const[J,kn,jo]of[[$('joy'
  J.addEventListener('pointerdown',e=>{e.preventDefault();jo.id=e.pointerId;try{J.setPointerCapture(e.pointerId)}catch(err){}mv(e)});
  J.addEventListener('pointermove',e=>{if(e.pointerId===jo.id)mv(e)});
  for(const ev of['pointerup','pointercancel','lostpointercapture'])J.addEventListener(ev,e=>{if(e.pointerId!==jo.id)return;jo.id=null;jo.x=jo.y=0;kn.style.transform=''})}
+function resetInputs(){for(const k in K)K[k]=0;for(const[jo,kn]of[[joy,$('knob')],[joyL,$('knobL')]]){jo.id=null;jo.x=jo.y=0;kn.style.transform=''}tp=null;mpos=null}
+for(const ev of['pointerup','pointercancel'])document.addEventListener(ev,e=>{for(const[jo,kn]of[[joy,$('knob')],[joyL,$('knobL')]])if(jo.id===e.pointerId){jo.id=null;jo.x=jo.y=0;kn.style.transform=''}},true);
+document.addEventListener('touchend',e=>{if(!e.touches.length)resetInputs()},true);document.addEventListener('touchcancel',e=>{if(!e.touches.length)resetInputs()},true);
+let pz=false;function pauseGame(){if(!run||pz)return;pz=true;run=false;resetInputs();try{document.exitPointerLock()}catch(e){}$('pz').hidden=false}
+function resumeGame(){if(!pz)return;pz=false;$('pz').hidden=true;resetInputs();last=performance.now();run=true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});addEventListener('pagehide',pauseGame);addEventListener('blur',pauseGame);
+$('pz').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();resumeGame()});
 let holdSw=0;$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});$('crBtn').addEventListener('pointerdown',e=>{e.preventDefault();crouch()});
 
 /* ---------- 지도 ---------- */
