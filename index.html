@@ -1195,10 +1195,11 @@ view.addEventListener('pointerdown',e=>{if(!run||e.target.closest('.ov,.pad,.tbt
  swat()});
 view.addEventListener('pointermove',e=>{if(!run)return;
  if(e.pointerType==='touch'&&tp&&e.pointerId===tp.id){const dx=e.clientX-tp.x,dy=e.clientY-tp.y;tp.m+=Math.abs(dx)+Math.abs(dy);look(dx,dy,.006);tp.x=e.clientX;tp.y=e.clientY;return}
- if(e.pointerType==='mouse'){const r=view.getBoundingClientRect();mpos=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];look(e.movementX||0,e.movementY||0,document.pointerLockElement===view?.0024:.0035)}});
+ if(e.pointerType==='mouse'){const lk=document.pointerLockElement===view,mx=e.movementX||0,my=e.movementY||0;if(lk)mpos=null;else{const r=view.getBoundingClientRect();mpos=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+  if(performance.now()-lockT<250||Math.abs(mx)>160||Math.abs(my)>160)return;look(mx,my,lk?.0024:.0035)}});
 view.addEventListener('pointercancel',e=>{if(tp&&e.pointerId===tp.id)tp=null});
 view.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&tp&&e.pointerId===tp.id){if(tp.m<12&&performance.now()-tp.t<350)swat();tp=null}});
-document.addEventListener('pointerlockchange',()=>{$('hint').style.display=document.pointerLockElement===view?'none':''});
+let lockT=0;document.addEventListener('pointerlockchange',()=>{lockT=performance.now();mpos=null;$('hint').style.display=document.pointerLockElement===view?'none':''});
 document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>K[k]=0)});
 const joy={x:0,y:0,id:null},joyL={x:0,y:0,id:null};for(const[J,kn,jo]of[[$('joy'),$('knob'),joy],[$('joyL'),$('knobL'),joyL]]){
  const mv=e=>{const r=J.getBoundingClientRect(),R2=r.width/2;if(!(R2>4)||!isFinite(e.clientX+e.clientY))return;let dx=e.clientX-r.left-R2,dy=e.clientY-r.top-R2;const d=hyp(dx,dy);if(d>R2*.8){dx*=R2*.8/d;dy*=R2*.8/d}jo.x=dx/(R2*.8);jo.y=dy/(R2*.8);kn.style.transform=`translate(${dx}px,${dy}px)`};
